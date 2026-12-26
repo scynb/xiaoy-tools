@@ -909,7 +909,7 @@ function encodeMp3(buffer){
 
 /* ---------- ffmpeg.wasm 引擎（单例懒加载，支持视频/音频） ---------- */
 let _ffmpeg=null, _ffmpegPromise=null;
-const FFMPEG_CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+const FFMPEG_CORE='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
 async function getFfmpeg(onLog){
   if(_ffmpeg) return _ffmpeg;
   if(_ffmpegPromise) return _ffmpegPromise;
