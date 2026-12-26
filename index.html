@@ -195,8 +195,8 @@ const CATS = [
 
 /* status: ready=已实现  soon=占位 */
 const TOOLS = [
-  {id:'audio-mp3',   cat:'audio', name:'音频转 MP3',   desc:'本地音频编码为 MP3，文件只在浏览器里转换。', status:'ready'},
-  {id:'audio-cut',   cat:'audio', name:'音频剪辑',   desc:'截取本地音频片段，导出 MP3 / WAV。', status:'ready'},
+  {id:'audio-mp3',   cat:'audio', name:'视频转 MP3',   desc:'从视频或音频中提取音频并转 MP3，本地转换不上传。', status:'ready'},
+  {id:'audio-cut',   cat:'audio', name:'音视频剪辑',   desc:'截取视频 / 音频片段，导出 MP3 / WAV。', status:'ready'},
   {id:'audio-info',  cat:'audio', name:'媒体信息查看', desc:'查看音视频格式、时长、码率等基础信息。', status:'ready'},
 
   {id:'text-count',  cat:'text', name:'字数统计',   desc:'统计字数、字符数、行数与词数。', status:'ready'},
@@ -907,6 +907,36 @@ function encodeMp3(buffer){
   return new Blob([all],{type:'audio/mpeg'});
 }
 
+/* ---------- ffmpeg.wasm 引擎（单例懒加载，支持视频/音频） ---------- */
+let _ffmpeg=null, _ffmpegPromise=null;
+const FFMPEG_CORE='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+async function getFfmpeg(onLog){
+  if(_ffmpeg) return _ffmpeg;
+  if(_ffmpegPromise) return _ffmpegPromise;
+  _ffmpegPromise = (async()=>{
+    if(typeof FFmpegWASM==='undefined') throw new Error('转码引擎未加载，请刷新重试');
+    const { FFmpeg } = FFmpegWASM;
+    const f=new FFmpeg();
+    f.on('log', m=>{ if(onLog) onLog(m.message); });
+    f.on('progress', e=>{ if(onLog) onLog('进度 '+Math.round((e.progress||0)*100)+'%'); });
+    await f.load({ coreURL: FFMPEG_CORE+'/ffmpeg-core.js', wasmURL: FFMPEG_CORE+'/ffmpeg-core.wasm' });
+    _ffmpeg=f; return f;
+  })();
+  return _ffmpegPromise;
+}
+async function ffmpegConvert(file, args, outName, onLog){
+  const ffmpeg=await getFfmpeg(onLog);
+  args=args.map(String);
+  try{ await ffmpeg.deleteFile('input'); }catch(e){}
+  try{ await ffmpeg.deleteFile(outName); }catch(e){}
+  const buf=await file.arrayBuffer();
+  await ffmpeg.writeFile('input', new Uint8Array(buf));
+  await ffmpeg.exec(args);
+  const out=await ffmpeg.readFile(outName);
+  const bytes=out.slice();
+  return new Blob([bytes.buffer], {type: outName.endsWith('.wav')?'audio/wav':'audio/mpeg'});
+}
+
 TOOL_VIEWS['img-compress'] = function(panel){
   panel.innerHTML =
     '<input type="file" id="file" accept="image/*">'+
@@ -1109,31 +1139,38 @@ TOOL_VIEWS['audio-info'] = function(panel){
 
 TOOL_VIEWS['audio-mp3'] = function(panel){
   panel.innerHTML =
-    '<input type="file" id="file" accept="audio/*">'+
+    '<input type="file" id="file" accept="audio/*,video/*">'+
     '<div class="stats" style="margin-top:12px">'+
       '<div class="stat"><b id="a-dur">—</b><span>时长</span></div>'+
       '<div class="stat"><b id="a-size">—</b><span>原大小</span></div>'+
       '<div class="stat"><b id="a-state">未开始</b><span>状态</span></div>'+
     '</div>'+
-    '<div class="row" style="margin-top:14px"><button class="btn" id="go">编码为 MP3</button><button class="btn ghost" id="dl" disabled>下载 MP3</button></div>'+
-    '<div class="hint">浏览器只解码音频文件；视频文件请先用剪辑工具提取音轨。</div>';
-  let lastBlob=null;
-  panel.querySelector('#file').addEventListener('change', async e=>{
+    '<div class="row" style="margin-top:14px"><button class="btn" id="go">提取音频并转 MP3</button><button class="btn ghost" id="dl" disabled>下载 MP3</button></div>'+
+    '<div class="hint">支持视频 / 音频提取音频；首次需加载约 10MB 转码引擎，文件不上传。手机上过长或过大的视频可能内存不足，建议 10 分钟以内。</div>'+
+    '<div class="out empty" id="log" style="margin-top:10px;min-height:40px"></div>';
+  let lastBlob=null, curFile=null;
+  const logBox=panel.querySelector('#log');
+  panel.querySelector('#file').addEventListener('change', e=>{
     const f=e.target.files[0]; if(!f) return;
+    curFile=f;
     panel.querySelector('#a-size').textContent=(f.size/1024).toFixed(1)+' KB';
+    panel.querySelector('#a-state').textContent='已就绪';
+    logBox.classList.remove('empty'); logBox.textContent='已选择：'+f.name;
+    const isVideo=f.type.startsWith('video');
+    const el=document.createElement(isVideo?'video':'audio');
+    el.preload='metadata'; el.src=URL.createObjectURL(f);
+    el.onloadedmetadata=()=>{ panel.querySelector('#a-dur').textContent=fmtTime(el.duration); };
+  });
+  panel.querySelector('#go').addEventListener('click', async ()=>{
+    if(!curFile){toast('请先选择视频或音频');return;}
+    const st=panel.querySelector('#a-state');
+    st.textContent='加载引擎中…'; logBox.textContent='首次加载转码引擎，稍候…';
     try{
-      const buf=await decodeAudioFile(f);
-      panel.querySelector('#a-dur').textContent=fmtTime(buf.duration);
-      panel.querySelector('#a-state').textContent='已就绪';
-      panel.querySelector('#go').onclick=async ()=>{
-        panel.querySelector('#a-state').textContent='编码中…';
-        try{
-          lastBlob=encodeMp3(buf);
-          panel.querySelector('#a-state').textContent='完成，可下载';
-          panel.querySelector('#dl').disabled=false;
-        }catch(err){ panel.querySelector('#a-state').textContent='编码失败'; toast(err.message); }
-      };
-    }catch(err){ panel.querySelector('#a-state').textContent='解码失败'; toast('该音频格式浏览器暂不支持解码'); }
+      lastBlob=await ffmpegConvert(curFile, ['-i','input','-vn','-c:a','libmp3lame','-b:a','128k','out.mp3'], 'out.mp3', m=>{ logBox.textContent=m; });
+      st.textContent='完成，可下载';
+      panel.querySelector('#dl').disabled=false;
+      logBox.textContent='输出 MP3：'+(lastBlob.size/1024).toFixed(1)+' KB';
+    }catch(err){ st.textContent='转换失败'; logBox.textContent='失败：'+(err&&err.message||err); }
   });
   panel.querySelector('#dl').addEventListener('click',()=>{
     if(lastBlob) downloadBlob(lastBlob,'audio.mp3');
@@ -1142,7 +1179,7 @@ TOOL_VIEWS['audio-mp3'] = function(panel){
 
 TOOL_VIEWS['audio-cut'] = function(panel){
   panel.innerHTML =
-    '<input type="file" id="file" accept="audio/*">'+
+    '<input type="file" id="file" accept="audio/*,video/*">'+
     '<div class="stats" style="margin-top:12px"><div class="stat"><b id="c-dur">—</b><span>总时长</span></div><div class="stat"><b id="c-state">未开始</b><span>状态</span></div></div>'+
     '<div class="grid-2" style="margin-top:12px">'+
       '<div><div class="field-label">开始（秒）</div><input type="number" id="s0" value="0" min="0" step="0.1"></div>'+
@@ -1151,36 +1188,42 @@ TOOL_VIEWS['audio-cut'] = function(panel){
     '<div class="field-label" style="margin-top:12px">导出格式</div>'+
     '<select id="fmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select>'+
     '<div class="row" style="margin-top:14px"><button class="btn" id="go">截取并导出</button><button class="btn ghost" id="dl" disabled>下载片段</button></div>'+
-    '<div class="hint">截取区间在本地完成，不联网上传。</div>';
-  let lastBlob=null, lastBuf=null;
-  panel.querySelector('#file').addEventListener('change', async e=>{
+    '<div class="hint">支持视频 / 音频截取片段，本地完成不联网上传；首次需加载约 10MB 转码引擎。</div>'+
+    '<div class="out empty" id="log" style="margin-top:10px;min-height:40px"></div>';
+  let lastBlob=null, curFile=null, dur=0;
+  const logBox=panel.querySelector('#log');
+  panel.querySelector('#file').addEventListener('change', e=>{
     const f=e.target.files[0]; if(!f) return;
-    try{
-      lastBuf=await decodeAudioFile(f);
-      panel.querySelector('#c-dur').textContent=fmtTime(lastBuf.duration);
-      panel.querySelector('#s1').value=lastBuf.duration.toFixed(1);
-      panel.querySelector('#c-state').textContent='已就绪';
-    }catch(err){ panel.querySelector('#c-state').textContent='解码失败'; toast('该音频格式浏览器暂不支持解码'); }
+    curFile=f; dur=0;
+    panel.querySelector('#c-state').textContent='已就绪';
+    logBox.classList.remove('empty'); logBox.textContent='已选择：'+f.name;
+    const isVideo=f.type.startsWith('video');
+    const el=document.createElement(isVideo?'video':'audio');
+    el.preload='metadata'; el.src=URL.createObjectURL(f);
+    el.onloadedmetadata=()=>{
+      dur=el.duration;
+      panel.querySelector('#c-dur').textContent=fmtTime(dur);
+      panel.querySelector('#s1').value=dur.toFixed(1);
+    };
   });
-  panel.querySelector('#go').addEventListener('click',()=>{
-    if(!lastBuf){toast('请先选择音频');return;}
-    const sr=lastBuf.sampleRate, nCh=lastBuf.numberOfChannels, dur=lastBuf.duration;
+  panel.querySelector('#go').addEventListener('click', async ()=>{
+    if(!curFile){toast('请先选择视频或音频');return;}
     let s0=parseFloat(panel.querySelector('#s0').value)||0, s1=parseFloat(panel.querySelector('#s1').value)||dur;
-    s0=Math.max(0,Math.min(s0,dur)); s1=Math.max(s0,Math.min(s1,dur));
+    if(dur>0){ s0=Math.max(0,Math.min(s0,dur)); s1=Math.max(s0,Math.min(s1,dur)); }
     if(s1-s0<=0){toast('结束时间需大于开始时间');return;}
-    const frames=Math.floor((s1-s0)*sr);
-    const out=audioCtx().createBuffer(nCh,frames,sr);
-    for(let c=0;c<nCh;c++){
-      const src=lastBuf.getChannelData(c), dst=out.getChannelData(c);
-      dst.set(src.subarray(Math.floor(s0*sr),Math.floor(s0*sr)+frames));
-    }
-    const fmt=panel.querySelector('#fmt').value;
-    panel.querySelector('#c-state').textContent='处理中…';
+    const clip=s1-s0, fmt=panel.querySelector('#fmt').value;
+    const outName=fmt==='wav'?'out.wav':'out.mp3';
+    const args=fmt==='wav'
+      ? ['-ss',s0,'-i','input','-t',clip,'-vn','-c:a','pcm_s16le',outName]
+      : ['-ss',s0,'-i','input','-t',clip,'-vn','-c:a','libmp3lame','-b:a','128k',outName];
+    const st=panel.querySelector('#c-state');
+    st.textContent='加载引擎中…'; logBox.textContent='首次加载转码引擎，稍候…';
     try{
-      lastBlob=fmt==='wav'?encodeWav(out):encodeMp3(out);
-      panel.querySelector('#c-state').textContent='完成，可下载';
+      lastBlob=await ffmpegConvert(curFile, args, outName, m=>{ logBox.textContent=m; });
+      st.textContent='完成，可下载';
       panel.querySelector('#dl').disabled=false;
-    }catch(err){ panel.querySelector('#c-state').textContent='导出失败'; toast(err.message); }
+      logBox.textContent='输出片段：'+(lastBlob.size/1024).toFixed(1)+' KB';
+    }catch(err){ st.textContent='导出失败'; logBox.textContent='失败：'+(err&&err.message||err); }
   });
   panel.querySelector('#dl').addEventListener('click',()=>{
     if(lastBlob) downloadBlob(lastBlob,'clip.'+(panel.querySelector('#fmt').value==='wav'?'wav':'mp3'));
@@ -1249,6 +1292,7 @@ TOOL_VIEWS['daily-tel'] = function(panel){
 <script src="vendor/beautify-css.min.js"></script>
 <script src="vendor/beautify-html.min.js"></script>
 <script src="vendor/lame.min.js"></script>
+<script src="vendor/ffmpeg.js"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
