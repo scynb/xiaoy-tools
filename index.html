@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小y工具箱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5c52'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Georgia,serif' font-style='italic' text-anchor='middle' fill='%23f6f4ee'%3Ey%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#f6f4ee; --card:#fffdf8; --ink:#1c2024; --ink-2:#4b545e; --ink-3:#828b94;
+    --line:#ddd8cd; --line-2:#eae5da; --accent:#1f5c52; --accent-soft:#e9f1ef; --gold:#8a6a3b;
+    --shadow:0 3px 14px rgba(28,32,36,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+    font-size:15px;line-height:1.65;padding:0 20px 56px;
+    background:
+      radial-gradient(900px 460px at 12% -8%, #efe9dc 0%, rgba(239,233,220,0) 62%),
+      radial-gradient(700px 420px at 92% 8%, #e9f0ed 0%, rgba(233,240,237,0) 60%),
+      var(--paper);
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header{padding:60px 0 26px;text-align:center;position:relative}
+  .seal{
+    width:46px;height:46px;margin:0 auto 18px;border-radius:50%;
+    background:var(--accent);color:#f6f4ee;display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:26px;line-height:1;
+    box-shadow:0 4px 14px rgba(31,92,82,.22);
+  }
+  h1{font-family:"Songti SC","Source Han Serif SC","SimSun",serif;font-size:40px;letter-spacing:3px;font-weight:700;line-height:1.25}
+  h1 .y{font-family:Georgia,serif;font-style:italic;letter-spacing:0;color:var(--accent);margin:0 2px}
+  .tagline{font-size:13px;color:var(--ink-3);letter-spacing:2px;margin-top:12px}
+  .rule{width:56px;height:2px;background:var(--accent);opacity:.35;margin:22px auto 0}
+
+  /* 搜索与筛选 */
+  .toolbar{margin:26px auto 8px;max-width:680px}
+  .searchbox{
+    display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);
+    border-radius:11px;height:46px;padding:0 14px;transition:border-color .16s, box-shadow .16s;
+  }
+  .searchbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,92,82,.1)}
+  .searchbox svg{width:17px;height:17px;flex:0 0 17px;stroke:var(--ink-3);stroke-width:2;fill:none}
+  #q{flex:1 1 auto;min-width:0;border:0;outline:none;background:transparent;font-size:16px;font-family:inherit;color:var(--ink)}
+  #q::placeholder{color:#9aa1aa;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 6px}
+  .chip{
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;
+    color:var(--ink-2);cursor:pointer;transition:all .16s;font-family:inherit;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#f6f4ee}
+
+  .meta{text-align:center;font-size:12px;color:var(--ink-3);margin:10px 0 4px}
+
+  /* 卡片网格 */
+  .grid{display:grid;grid-template-columns:1fr;gap:15px;margin-top:18px}
+  .card{
+    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:19px;transition:border-color .18s, transform .18s, box-shadow .18s;position:relative;overflow:hidden;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card-top{display:flex;align-items:center;gap:9px}
+  .cat{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px}
+  .card h2{font-size:16.5px;font-weight:700;letter-spacing:.3px;margin-top:11px}
+  .card p{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.7}
+  .card-foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:8px;font-size:12px}
+  .badge{color:var(--gold);border:1px solid #e2d5bf;background:#faf4e8;border-radius:999px;padding:2px 9px}
+  .badge.beta{color:var(--accent);border-color:#cfe3dd;background:var(--accent-soft)}
+  .card-foot .go{margin-left:auto;color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:5px}
+  .card-foot .go svg{width:12px;height:12px;stroke:var(--accent);stroke-width:2.4;fill:none}
+
+  .empty{
+    text-align:center;color:var(--ink-3);font-size:13px;padding:50px 20px;border:1px dashed var(--line);
+    border-radius:12px;margin-top:18px;
+  }
+
+  footer{margin-top:44px;text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.5px;line-height:2}
+  footer b{color:var(--ink-2);font-weight:600}
+
+  .toast{
+    position:fixed;left:50%;bottom:54px;transform:translate(-50%,12px);
+    background:#1c2024;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:20;white-space:nowrap;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:17px}}
+  @media (min-width:960px){
+    h1{font-size:46px}
+    .grid{grid-template-columns:repeat(3,1fr);gap:19px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal" aria-hidden="true">y</div>
+    <h1>小<span class="y">y</span>工具箱</h1>
+    <p class="tagline">本地小工具 · 浏览器里跑 · 文件不上传服务器</p>
+    <div class="rule" aria-hidden="true"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/></svg>
+      <input id="q" type="search" placeholder="搜工具：压缩、转码、换算、密码…" autocomplete="off" aria-label="搜索工具">
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <p class="meta" id="meta"></p>
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <b>小y工具箱</b>　·　一个个慢慢补上<br>
+    工具均在本地浏览器运行，不收集、不上传你的文件
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= 工具清单（数据驱动，后续逐个补实现） ================= */
+const CATS = [
+  {id:'all',   name:'全部'},
+  {id:'audio', name:'音视频'},
+  {id:'text',  name:'文本与编码'},
+  {id:'image', name:'图片处理'},
+  {id:'calc',  name:'计算与换算'},
+  {id:'code',  name:'代码辅助'},
+  {id:'daily', name:'日常'}
+];
+
+const TOOLS = [
+  /* 音视频 */
+  {cat:'audio', name:'视频转 MP3', desc:'本地视频提取音频为 MP3，文件只在浏览器里转换。', status:'soon'},
+  {cat:'audio', name:'音频剪辑',   desc:'截取本地音频片段，保留需要的段落。', status:'soon'},
+  {cat:'audio', name:'媒体信息查看', desc:'查看音视频格式、时长、码率等基础信息。', status:'soon'},
+  /* 文本与编码 */
+  {cat:'text', name:'字数统计',   desc:'统计字数、字符数、行数与词数。', status:'soon'},
+  {cat:'text', name:'文本去重',   desc:'按行去除重复内容，保留首次出现的条目。', status:'soon'},
+  {cat:'text', name:'格式清理',   desc:'去除多余空格、空行与多余换行。', status:'soon'},
+  {cat:'text', name:'大小写转换', desc:'全大写、全小写、首字母大写一键切换。', status:'soon'},
+  {cat:'text', name:'Base64 编解码', desc:'文本与 Base64 互相转换。', status:'soon'},
+  {cat:'text', name:'URL 编解码', desc:'链接参数的 encodeURI / decodeURI 转换。', status:'soon'},
+  {cat:'text', name:'转义处理',   desc:'HTML / JS 特殊字符转义与还原。', status:'soon'},
+  {cat:'text', name:'JSON 格式化', desc:'美化、压缩并校验 JSON 语法。', status:'soon'},
+  {cat:'text', name:'文本对比',   desc:'两段文本逐行比对，标出差异。', status:'soon'},
+  /* 图片处理 */
+  {cat:'image', name:'图片压缩', desc:'本地图片无损 / 有损压缩，减小体积。', status:'soon'},
+  {cat:'image', name:'格式互转', desc:'PNG / JPG / WebP 互相转换。', status:'soon'},
+  {cat:'image', name:'尺寸调整', desc:'按宽高或比例缩放图片尺寸。', status:'soon'},
+  {cat:'image', name:'二维码生成', desc:'输入文本或链接生成二维码。', status:'soon'},
+  {cat:'image', name:'取色器',   desc:'拾取图片或页面上的颜色值。', status:'soon'},
+  /* 计算与换算 */
+  {cat:'calc', name:'单位换算',   desc:'长度、重量、温度、面积、速度互转。', status:'soon'},
+  {cat:'calc', name:'BMI 计算器', desc:'身高体重计算 BMI 与健康区间。', status:'soon'},
+  {cat:'calc', name:'日期计算',   desc:'间隔天数、年龄与日期推算。', status:'soon'},
+  {cat:'calc', name:'时间戳转换', desc:'时间戳与日期时间互转。', status:'soon'},
+  {cat:'calc', name:'随机抽签',   desc:'随机数、点名、抽签、分组。', status:'soon'},
+  {cat:'calc', name:'密码生成',   desc:'按长度与字符规则生成随机强度密码。', status:'soon'},
+  {cat:'calc', name:'正则测试',   desc:'正则表达式实时匹配高亮测试。', status:'soon'},
+  /* 代码辅助 */
+  {cat:'code', name:'代码格式化', desc:'HTML / CSS / JS 排版美化。', status:'soon'},
+  {cat:'code', name:'代码压缩',   desc:'去除空白与注释，压缩代码体积。', status:'soon'},
+  {cat:'code', name:'颜色互转',   desc:'HEX / RGB / HSL 颜色格式互转。', status:'soon'},
+  {cat:'code', name:'字符编码',   desc:'字符与 Unicode / ASCII 编码互查。', status:'soon'},
+  /* 日常 */
+  {cat:'daily', name:'本地记事本', desc:'浏览器本地保存的简易笔记，不联网。', status:'soon'},
+  {cat:'daily', name:'倒计时与番茄钟', desc:'专注计时、倒计时与休息提醒。', status:'soon'},
+  {cat:'daily', name:'常用电话索引', desc:'维权与生活服务常用电话分类速查。', status:'soon'}
+];
+
+const catName = id => (CATS.find(c=>c.id===id)||{}).name || id;
+
+/* ================= 渲染与交互 ================= */
+const grid = document.getElementById('grid');
+const meta = document.getElementById('meta');
+const qInput = document.getElementById('q');
+const chipsEl = document.getElementById('chips');
+const toastEl = document.getElementById('toast');
+let activeCat = 'all', timer = null, toastT = null;
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>toastEl.classList.remove('on'), 1600);
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function currentList(){
+  const kw = qInput.value.trim().toLowerCase();
+  return TOOLS.filter(t=>{
+    const okCat = activeCat==='all' || t.cat===activeCat;
+    const okKw = !kw || (t.name+t.desc).toLowerCase().includes(kw);
+    return okCat && okKw;
+  });
+}
+
+function render(){
+  const list = currentList();
+  meta.textContent = '共 ' + TOOLS.length + ' 个工具' + (activeCat==='all'?'':' · '+catName(activeCat)) + '，当前显示 ' + list.length + ' 个';
+  if(!list.length){
+    grid.innerHTML = '<div class="empty">没有匹配的工具，换个关键词试试。</div>';
+    if(typeof playEnter === 'function') playEnter();
+    return;
+  }
+  grid.innerHTML = list.map(t=>{
+    const badge = t.status==='beta'
+      ? '<span class="badge beta">可试用</span>'
+      : '<span class="badge">筹备中</span>';
+    return '<a class="card" data-tool="'+esc(t.name)+'" href="javascript:void(0)">'+
+      '<div class="card-top"><span class="cat">'+esc(catName(t.cat))+'</span></div>'+
+      '<h2>'+esc(t.name)+'</h2>'+
+      '<p>'+esc(t.desc)+'</p>'+
+      '<div class="card-foot">'+badge+
+      '<span class="go">打开<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>'+
+    '</a>';
+  }).join('');
+  if(typeof playEnter === 'function') playEnter();
+}
+
+/* 分类 chips */
+chipsEl.innerHTML = CATS.map(c=>
+  '<button class="chip'+(c.id===activeCat?' on':'')+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>'
+).join('');
+chipsEl.addEventListener('click', e=>{
+  const b = e.target.closest('.chip'); if(!b) return;
+  activeCat = b.dataset.cat;
+  chipsEl.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b));
+  render();
+});
+
+qInput.addEventListener('input', ()=>{ clearTimeout(timer); timer = setTimeout(render, 160); });
+
+grid.addEventListener('click', e=>{
+  const card = e.target.closest('.card'); if(!card) return;
+  toast(card.dataset.tool + ' 正在筹备，稍后上线');
+});
+
+render();
+</script>
+
+<!-- ===== 动效库（渐进增强：库缺失时不影响原有搜索与筛选） ===== -->
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="vendor/motion.js"></script>
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) return;
+
+  /* 平滑滚动 Lenis */
+  if(typeof Lenis !== 'undefined'){
+    try{
+      var lenis = new Lenis({ duration: 1.15, smoothWheel: true, smoothTouch: false });
+      function raf(t){ lenis.raf(t); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+    }catch(err){}
+  }
+
+  /* 入场动画：from 起始态，库缺失或异常时元素保持可见 */
+  function playEnter(){
+    if(typeof gsap === 'undefined') return;
+    var cards = document.querySelectorAll('.card');
+    if(!cards.length) return;
+    try{
+      gsap.from(cards, { opacity: 0, y: 18, duration: .5, ease: 'power2.out', stagger: .05, clearProps: 'transform,opacity' });
+    }catch(err){}
+  }
+  window.playEnter = playEnter;
+
+  /* 印章呼吸微动 */
+  if(typeof Motion !== 'undefined' && Motion.animate){
+    try{
+      var seal = document.querySelector('.seal');
+      if(seal) Motion.animate(seal, { scale: [1, 1.06, 1] }, { duration: 2.6, repeat: Infinity, ease: 'easeInOut' });
+    }catch(err){}
+  }
+})();
+</script>
+</body>
+</html>
