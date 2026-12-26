@@ -130,6 +130,19 @@
   .checks{display:flex;gap:16px;flex-wrap:wrap}
   .checks label{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink-2);cursor:pointer}
 
+  /* diff 行 */
+  .diff-box{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+  .diff-row{border-radius:6px;padding:1px 8px;margin:1px 0}
+  .diff-del{background:rgba(248,113,113,.14);color:#fca5a5}
+  .diff-add{background:rgba(52,211,153,.14);color:#6ee7b7}
+  .diff-same{color:var(--ink-3)}
+  .diff-tag{display:inline-block;width:16px}
+  .qr-box{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .qr-box .qr-canvas{background:#fff;border-radius:10px;padding:10px}
+  .pick-canvas{cursor:crosshair;border-radius:10px;max-width:100%;max-height:300px}
+  .swatch{width:46px;height:46px;border-radius:10px;border:1px solid var(--line-2)}
+  .audio-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
   footer{margin-top:46px;text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.5px;line-height:2}
   footer b{color:var(--ink-2)}
   .toast{
@@ -182,9 +195,9 @@ const CATS = [
 
 /* status: ready=已实现  soon=占位 */
 const TOOLS = [
-  {id:'audio-mp3',   cat:'audio', name:'视频转 MP3',   desc:'本地视频提取音频为 MP3，文件只在浏览器里转换。', status:'soon'},
-  {id:'audio-cut',   cat:'audio', name:'音频剪辑',   desc:'截取本地音频片段，保留需要的段落。', status:'soon'},
-  {id:'audio-info',  cat:'audio', name:'媒体信息查看', desc:'查看音视频格式、时长、码率等基础信息。', status:'soon'},
+  {id:'audio-mp3',   cat:'audio', name:'音频转 MP3',   desc:'本地音频编码为 MP3，文件只在浏览器里转换。', status:'ready'},
+  {id:'audio-cut',   cat:'audio', name:'音频剪辑',   desc:'截取本地音频片段，导出 MP3 / WAV。', status:'ready'},
+  {id:'audio-info',  cat:'audio', name:'媒体信息查看', desc:'查看音视频格式、时长、码率等基础信息。', status:'ready'},
 
   {id:'text-count',  cat:'text', name:'字数统计',   desc:'统计字数、字符数、行数与词数。', status:'ready'},
   {id:'text-dedup',  cat:'text', name:'文本去重',   desc:'按行去除重复内容，保留首次出现的条目。', status:'ready'},
@@ -194,13 +207,13 @@ const TOOLS = [
   {id:'text-url',    cat:'text', name:'URL 编解码', desc:'链接参数的 encodeURI / decodeURI 转换。', status:'ready'},
   {id:'text-escape', cat:'text', name:'转义处理',   desc:'HTML / JS 特殊字符转义与还原。', status:'ready'},
   {id:'text-json',   cat:'text', name:'JSON 格式化', desc:'美化、压缩并校验 JSON 语法。', status:'ready'},
-  {id:'text-diff',   cat:'text', name:'文本对比',   desc:'两段文本逐行比对，标出差异。', status:'soon'},
+  {id:'text-diff',   cat:'text', name:'文本对比',   desc:'两段文本逐行比对，标出新增、删除与相同行。', status:'ready'},
 
   {id:'img-compress', cat:'image', name:'图片压缩', desc:'本地图片有损压缩，按质量与尺寸减小体积。', status:'ready'},
   {id:'img-convert',  cat:'image', name:'格式互转', desc:'PNG / JPG / WebP 互相转换。', status:'ready'},
   {id:'img-resize',   cat:'image', name:'尺寸调整', desc:'按宽高或比例缩放图片尺寸。', status:'ready'},
-  {id:'img-qr',       cat:'image', name:'二维码生成', desc:'输入文本或链接生成二维码。', status:'soon'},
-  {id:'img-picker',    cat:'image', name:'取色器',   desc:'拾取图片或页面上的颜色值。', status:'soon'},
+  {id:'img-qr',       cat:'image', name:'二维码生成', desc:'输入文本或链接生成二维码，可下载图片。', status:'ready'},
+  {id:'img-picker',    cat:'image', name:'取色器',   desc:'上传图片点击取色，得到 HEX / RGB 值。', status:'ready'},
 
   {id:'calc-unit',   cat:'calc', name:'单位换算',   desc:'长度、重量、温度、面积、速度互转。', status:'ready'},
   {id:'calc-bmi',    cat:'calc', name:'BMI 计算器', desc:'身高体重计算 BMI 与健康区间。', status:'ready'},
@@ -210,7 +223,7 @@ const TOOLS = [
   {id:'calc-pass',    cat:'calc', name:'密码生成',   desc:'按长度与字符规则生成随机强度密码。', status:'ready'},
   {id:'calc-regex',  cat:'calc', name:'正则测试',   desc:'正则表达式实时匹配高亮测试。', status:'ready'},
 
-  {id:'code-format', cat:'code', name:'代码格式化', desc:'HTML / CSS / JS 排版美化。', status:'soon'},
+  {id:'code-format', cat:'code', name:'代码格式化', desc:'HTML / CSS / JS 排版美化与缩进整理。', status:'ready'},
   {id:'code-min',    cat:'code', name:'代码压缩',   desc:'去除多余空白与注释，压缩代码体积。', status:'ready'},
   {id:'code-color',  cat:'code', name:'颜色互转',   desc:'HEX / RGB / HSL 颜色格式互转。', status:'ready'},
   {id:'code-char',   cat:'code', name:'字符编码',   desc:'字符与 Unicode / ASCII 编码互查。', status:'ready'},
@@ -502,7 +515,92 @@ TOOL_VIEWS['text-json'] = function(panel){
   panel.querySelector('#min').addEventListener('click',()=>run(0));
 };
 
+TOOL_VIEWS['text-diff'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">文本 A（左侧）</div><textarea id="a" placeholder="粘贴第一份文本…"></textarea></div>'+
+      '<div><div class="field-label">文本 B（右侧）</div><textarea id="b" placeholder="粘贴第二份文本…"></textarea></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="go">逐行对比</button><button class="btn ghost" id="copy">复制结果</button></div>'+
+    '<div class="stats">'+
+      '<div class="stat"><b id="s-add">0</b><span>新增行</span></div>'+
+      '<div class="stat"><b id="s-del">0</b><span>删除行</span></div>'+
+      '<div class="stat"><b id="s-same">0</b><span>相同行</span></div>'+
+    '</div>'+
+    '<div class="diff-box" id="out" style="margin-top:12px"><span class="hint">对比结果会显示在这里</span></div>';
+  let lastRows=[];
+  function run(){
+    const A=panel.querySelector('#a').value, B=panel.querySelector('#b').value;
+    const la=A.split('\n'), lb=B.split('\n');
+    if(la.length>400||lb.length>400){toast('单次对比请控制在 400 行以内');return;}
+    const n=la.length, m=lb.length;
+    const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+    for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+      dp[i][j]=la[i]===lb[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+    const rows=[]; let i=0,j=0;
+    while(i<n&&j<m){
+      if(la[i]===lb[j]){rows.push(['same',la[i]]);i++;j++;}
+      else if(dp[i+1][j]>=dp[i][j+1]){rows.push(['del',la[i]]);i++;}
+      else{rows.push(['add',lb[j]]);j++;}
+    }
+    while(i<n){rows.push(['del',la[i]]);i++;}
+    while(j<m){rows.push(['add',lb[j]]);j++;}
+    lastRows=rows;
+    let add=0,del=0,same=0;
+    const html=rows.map(([t,x])=>{
+      const tag=t==='add'?'+':t==='del'?'-':' ';
+      if(t==='add')add++; else if(t==='del')del++; else same++;
+      return `<div class="diff-row diff-${t}"><span class="diff-tag">${tag}</span>${esc(x)}</div>`;
+    }).join('');
+    const o=panel.querySelector('#out');
+    o.innerHTML=html||'<span class="hint">两份文本完全相同</span>';
+    panel.querySelector('#s-add').textContent=add;
+    panel.querySelector('#s-del').textContent=del;
+    panel.querySelector('#s-same').textContent=same;
+  }
+  panel.querySelector('#go').addEventListener('click',run);
+  panel.querySelector('#copy').addEventListener('click',()=>{
+    if(!lastRows.length){toast('还没对比');return;}
+    const txt=lastRows.map(([t,x])=>(t==='add'?'+ ':t==='del'?'- ':'  ')+x).join('\n');
+    navigator.clipboard&&navigator.clipboard.writeText(txt); toast('已复制');
+  });
+};
+
 /* ---------- 代码类 ---------- */
+TOOL_VIEWS['code-format'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">语言</div><select id="lang">'+
+        '<option value="js">JavaScript</option><option value="css">CSS</option><option value="html">HTML</option>'+
+      '</select></div>'+
+      '<div><div class="field-label">缩进</div><select id="ind"><option value="2">2 空格</option><option value="4">4 空格</option><option value="tab">Tab</option></select></div>'+
+    '</div>'+
+    '<div class="field-label" style="margin-top:12px">原始代码</div>'+
+    '<textarea id="in" style="min-height:170px"></textarea>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="go">格式化美化</button><button class="btn ghost" id="copy">复制结果</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out" style="min-height:120px">美化后的代码会显示在这里</div>';
+  let last='';
+  panel.querySelector('#go').addEventListener('click',()=>{
+    const src=panel.querySelector('#in').value;
+    if(!src.trim()){toast('请先粘贴代码');return;}
+    const lang=panel.querySelector('#lang').value;
+    const ind=panel.querySelector('#ind').value;
+    const indent=ind==='tab'?'\t':Number(ind);
+    let out, fn;
+    try{
+      if(lang==='css') fn=window.css_beautify;
+      else if(lang==='html') fn=window.html_beautify;
+      else fn=window.js_beautify;
+      if(typeof fn!=='function') throw new Error('格式化库未加载');
+      out=fn(src, {indent_size:indent, indent_char:indent==='\t'?'\t':' ', wrap_line_length:0, brace_style:'collapse'});
+    }catch(e){ panel.querySelector('#out').textContent='格式化失败：'+e.message; panel.querySelector('#out').classList.remove('empty'); return; }
+    last=out;
+    const o=panel.querySelector('#out'); o.textContent=out; o.classList.remove('empty');
+  });
+  panel.querySelector('#copy').addEventListener('click',()=>{ if(!last){toast('还没格式化');return;} navigator.clipboard&&navigator.clipboard.writeText(last); toast('已复制'); });
+};
+
 TOOL_VIEWS['code-min'] = function(panel){
   panel.innerHTML =
     '<div class="hint">保守压缩：去除行首尾空白、合并空行；不删除字符串内的内容，注释删除请谨慎手动处理。</div>'+
@@ -757,6 +855,57 @@ function downloadBlob(blob, name){
   a.href=URL.createObjectURL(blob); a.download=name; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
 }
+function fmtTime(sec){
+  if(!isFinite(sec)) return '—';
+  const m=Math.floor(sec/60), s=Math.floor(sec%60);
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+/* ---------- 音频本地编码辅助 ---------- */
+let _ac=null;
+function audioCtx(){ if(!_ac) _ac=new (window.AudioContext||window.webkitAudioContext)(); return _ac; }
+function decodeAudioFile(file){
+  return file.arrayBuffer().then(ab=>audioCtx().decodeAudioData(ab));
+}
+function encodeWav(buffer){
+  const nCh=buffer.numberOfChannels, sr=buffer.sampleRate, len=buffer.length;
+  const blockAlign=nCh*2, dataSize=len*blockAlign;
+  const ab=new ArrayBuffer(44+dataSize), v=new DataView(ab);
+  const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  wstr(0,'RIFF'); v.setUint32(4,36+dataSize,true); wstr(8,'WAVE');
+  wstr(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,nCh,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*blockAlign,true); v.setUint16(32,blockAlign,true); v.setUint16(34,16,true);
+  wstr(36,'data'); v.setUint32(40,dataSize,true);
+  const chans=[]; for(let c=0;c<nCh;c++)chans.push(buffer.getChannelData(c));
+  let o=44;
+  for(let i=0;i<len;i++) for(let c=0;c<nCh;c++){
+    let s=Math.max(-1,Math.min(1,chans[c][i]));
+    v.setInt16(o, s<0?s*32768:s*32767, true); o+=2;
+  }
+  return new Blob([ab],{type:'audio/wav'});
+}
+function encodeMp3(buffer){
+  if(typeof lamejs==='undefined') throw new Error('MP3 编码库未加载');
+  const nCh=buffer.numberOfChannels, sr=buffer.sampleRate;
+  const enc=new lamejs.Mp3Encoder(nCh, sr, 128);
+  const chans=[]; for(let c=0;c<nCh;c++)chans.push(buffer.getChannelData(c));
+  const block=1152, out=[];
+  for(let i=0;i<buffer.length;i+=block){
+    const chunk=[];
+    for(let c=0;c<nCh;c++){
+      const d=chans[c].subarray(i,i+block), i16=new Int16Array(d.length);
+      for(let j=0;j<d.length;j++){let s=Math.max(-1,Math.min(1,d[j])); i16[j]=s<0?s*32768:s*32767;}
+      chunk.push(i16);
+    }
+    const mp3=enc.encodeBuffer.apply(enc, chunk);
+    if(mp3.length) out.push(new Int8Array(mp3));
+  }
+  const end=enc.flush(); if(end.length) out.push(new Int8Array(end));
+  let size=0; out.forEach(a=>size+=a.length);
+  const all=new Uint8Array(size); let o=0;
+  out.forEach(a=>{all.set(a,o);o+=a.length;});
+  return new Blob([all],{type:'audio/mpeg'});
+}
 
 TOOL_VIEWS['img-compress'] = function(panel){
   panel.innerHTML =
@@ -846,6 +995,198 @@ TOOL_VIEWS['img-resize'] = function(panel){
   panel.querySelector('#dl').addEventListener('click',()=>{ if(lastBlob) downloadBlob(lastBlob,'resized.png'); });
 };
 
+TOOL_VIEWS['img-qr'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">文本或链接</div>'+
+    '<textarea id="text" placeholder="输入要生成二维码的文字或网址…"></textarea>'+
+    '<div class="grid-2" style="margin-top:12px">'+
+      '<div><div class="field-label">前景色</div><input type="color" id="dark" value="#000000"></div>'+
+      '<div><div class="field-label">背景色</div><input type="color" id="light" value="#ffffff"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="go">生成二维码</button><button class="btn ghost" id="dl" disabled>下载 PNG</button></div>'+
+    '<div class="qr-box"><div class="qr-canvas" id="qr"><span class="hint">二维码会显示在这里</span></div></div>'+
+    '<div class="hint" style="text-align:center">内容越长，二维码越密；建议只放短链接。</div>';
+  const box=panel.querySelector('#qr');
+  let lastUrl='';
+  panel.querySelector('#go').addEventListener('click',()=>{
+    const txt=panel.querySelector('#text').value.trim();
+    if(!txt){toast('请先输入内容');return;}
+    if(typeof QRCode==='undefined'){toast('二维码库未加载');return;}
+    box.innerHTML='';
+    new QRCode(box,{text:txt,width:220,height:220,colorDark:panel.querySelector('#dark').value,colorLight:panel.querySelector('#light').value,correctLevel:QRCode.CorrectLevel.M});
+    setTimeout(()=>{
+      const cv=box.querySelector('canvas');
+      lastUrl=cv?cv.toDataURL('image/png'):'';
+      panel.querySelector('#dl').disabled=!lastUrl;
+    },60);
+  });
+  panel.querySelector('#dl').addEventListener('click',()=>{
+    if(!lastUrl) return;
+    const a=document.createElement('a'); a.href=lastUrl; a.download='qrcode.png'; a.click();
+  });
+};
+
+TOOL_VIEWS['img-picker'] = function(panel){
+  panel.innerHTML =
+    '<input type="file" id="file" accept="image/*">'+
+    '<div class="preview" id="prev" style="margin-top:12px"><span class="hint">上传图片后点击画面取色</span></div>'+
+    '<div class="stats" style="margin-top:12px">'+
+      '<div class="stat"><b id="h-hex">—</b><span>HEX</span></div>'+
+      '<div class="stat"><b id="h-rgb">—</b><span>RGB</span></div>'+
+      '<div class="stat"><b id="sw">—</b><span>色块</span></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><input type="color" id="sys" value="#22d3ee" title="系统取色器"><button class="btn ghost" id="copy">复制 HEX</button></div>';
+  const prev=panel.querySelector('#prev');
+  let ctx=null, cvEl=null;
+  panel.querySelector('#file').addEventListener('change', async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      const img=await loadImageFile(f);
+      cvEl=document.createElement('canvas'); cvEl.width=img.width; cvEl.height=img.height;
+      ctx=cvEl.getContext('2d'); ctx.drawImage(img,0,0);
+      prev.innerHTML=''; prev.appendChild(cvEl); cvEl.classList.add('pick-canvas');
+    }catch(err){ toast('图片读取失败'); }
+  });
+  prev.addEventListener('click', e=>{
+    if(!ctx||!cvEl) return;
+    const r=cvEl.getBoundingClientRect();
+    const x=Math.floor((e.clientX-r.left)/r.width*cvEl.width);
+    const y=Math.floor((e.clientY-r.top)/r.height*cvEl.height);
+    const d=ctx.getImageData(x,y,1,1).data;
+    const hex='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+    panel.querySelector('#h-hex').textContent=hex;
+    panel.querySelector('#h-rgb').textContent=`${d[0]}, ${d[1]}, ${d[2]}`;
+    panel.querySelector('#sw').innerHTML=`<span class="swatch" style="display:inline-block;background:${hex}"></span>`;
+    panel.querySelector('#sys').value=hex;
+  });
+  panel.querySelector('#sys').addEventListener('input', e=>{
+    const hex=e.target.value;
+    const n=parseInt(hex.slice(1),16);
+    panel.querySelector('#h-hex').textContent=hex;
+    panel.querySelector('#h-rgb').textContent=`${(n>>16)&255}, ${(n>>8)&255}, ${n&255}`;
+    panel.querySelector('#sw').innerHTML=`<span class="swatch" style="display:inline-block;background:${hex}"></span>`;
+  });
+  panel.querySelector('#copy').addEventListener('click',()=>{
+    const h=panel.querySelector('#h-hex').textContent;
+    if(h==='—'){toast('还未取色');return;}
+    navigator.clipboard&&navigator.clipboard.writeText(h); toast('已复制 '+h);
+  });
+};
+
+/* ---------- 音频类 ---------- */
+TOOL_VIEWS['audio-info'] = function(panel){
+  panel.innerHTML =
+    '<input type="file" id="file" accept="audio/*,video/*">'+
+    '<div class="audio-meta" style="margin-top:14px">'+
+      '<div class="stat"><b id="m-name">—</b><span>文件名</span></div>'+
+      '<div class="stat"><b id="m-size">—</b><span>大小</span></div>'+
+      '<div class="stat"><b id="m-type">—</b><span>类型</span></div>'+
+      '<div class="stat"><b id="m-dur">—</b><span>时长</span></div>'+
+      '<div class="stat"><b id="m-res">—</b><span>分辨率（视频）</span></div>'+
+      '<div class="stat"><b id="m-br">—</b><span>估算码率</span></div>'+
+    '</div>'+
+    '<div class="hint" style="margin-top:10px">信息仅在本地读取，不上传文件。</div>';
+  panel.querySelector('#file').addEventListener('change', e=>{
+    const f=e.target.files[0]; if(!f) return;
+    panel.querySelector('#m-name').textContent=f.name;
+    panel.querySelector('#m-size').textContent=(f.size/1024).toFixed(1)+' KB';
+    panel.querySelector('#m-type').textContent=f.type||'未知';
+    const isVideo=f.type.startsWith('video');
+    const el=document.createElement(isVideo?'video':'audio');
+    el.preload='metadata'; el.src=URL.createObjectURL(f);
+    el.onloadedmetadata=()=>{
+      const dur=el.duration;
+      panel.querySelector('#m-dur').textContent=fmtTime(dur);
+      panel.querySelector('#m-res').textContent=isVideo&&el.videoWidth?el.videoWidth+'×'+el.videoHeight:'—';
+      if(isFinite(dur)&&dur>0){
+        const kbps=Math.round(f.size*8/dur/1000);
+        panel.querySelector('#m-br').textContent=kbps+' kbps';
+      }else panel.querySelector('#m-br').textContent='—';
+    };
+    el.onerror=()=>{ panel.querySelector('#m-dur').textContent='无法解析'; };
+  });
+};
+
+TOOL_VIEWS['audio-mp3'] = function(panel){
+  panel.innerHTML =
+    '<input type="file" id="file" accept="audio/*">'+
+    '<div class="stats" style="margin-top:12px">'+
+      '<div class="stat"><b id="a-dur">—</b><span>时长</span></div>'+
+      '<div class="stat"><b id="a-size">—</b><span>原大小</span></div>'+
+      '<div class="stat"><b id="a-state">未开始</b><span>状态</span></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" id="go">编码为 MP3</button><button class="btn ghost" id="dl" disabled>下载 MP3</button></div>'+
+    '<div class="hint">浏览器只解码音频文件；视频文件请先用剪辑工具提取音轨。</div>';
+  let lastBlob=null;
+  panel.querySelector('#file').addEventListener('change', async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    panel.querySelector('#a-size').textContent=(f.size/1024).toFixed(1)+' KB';
+    try{
+      const buf=await decodeAudioFile(f);
+      panel.querySelector('#a-dur').textContent=fmtTime(buf.duration);
+      panel.querySelector('#a-state').textContent='已就绪';
+      panel.querySelector('#go').onclick=async ()=>{
+        panel.querySelector('#a-state').textContent='编码中…';
+        try{
+          lastBlob=encodeMp3(buf);
+          panel.querySelector('#a-state').textContent='完成，可下载';
+          panel.querySelector('#dl').disabled=false;
+        }catch(err){ panel.querySelector('#a-state').textContent='编码失败'; toast(err.message); }
+      };
+    }catch(err){ panel.querySelector('#a-state').textContent='解码失败'; toast('该音频格式浏览器暂不支持解码'); }
+  });
+  panel.querySelector('#dl').addEventListener('click',()=>{
+    if(lastBlob) downloadBlob(lastBlob,'audio.mp3');
+  });
+};
+
+TOOL_VIEWS['audio-cut'] = function(panel){
+  panel.innerHTML =
+    '<input type="file" id="file" accept="audio/*">'+
+    '<div class="stats" style="margin-top:12px"><div class="stat"><b id="c-dur">—</b><span>总时长</span></div><div class="stat"><b id="c-state">未开始</b><span>状态</span></div></div>'+
+    '<div class="grid-2" style="margin-top:12px">'+
+      '<div><div class="field-label">开始（秒）</div><input type="number" id="s0" value="0" min="0" step="0.1"></div>'+
+      '<div><div class="field-label">结束（秒）</div><input type="number" id="s1" value="0" min="0" step="0.1"></div>'+
+    '</div>'+
+    '<div class="field-label" style="margin-top:12px">导出格式</div>'+
+    '<select id="fmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" id="go">截取并导出</button><button class="btn ghost" id="dl" disabled>下载片段</button></div>'+
+    '<div class="hint">截取区间在本地完成，不联网上传。</div>';
+  let lastBlob=null, lastBuf=null;
+  panel.querySelector('#file').addEventListener('change', async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      lastBuf=await decodeAudioFile(f);
+      panel.querySelector('#c-dur').textContent=fmtTime(lastBuf.duration);
+      panel.querySelector('#s1').value=lastBuf.duration.toFixed(1);
+      panel.querySelector('#c-state').textContent='已就绪';
+    }catch(err){ panel.querySelector('#c-state').textContent='解码失败'; toast('该音频格式浏览器暂不支持解码'); }
+  });
+  panel.querySelector('#go').addEventListener('click',()=>{
+    if(!lastBuf){toast('请先选择音频');return;}
+    const sr=lastBuf.sampleRate, nCh=lastBuf.numberOfChannels, dur=lastBuf.duration;
+    let s0=parseFloat(panel.querySelector('#s0').value)||0, s1=parseFloat(panel.querySelector('#s1').value)||dur;
+    s0=Math.max(0,Math.min(s0,dur)); s1=Math.max(s0,Math.min(s1,dur));
+    if(s1-s0<=0){toast('结束时间需大于开始时间');return;}
+    const frames=Math.floor((s1-s0)*sr);
+    const out=audioCtx().createBuffer(nCh,frames,sr);
+    for(let c=0;c<nCh;c++){
+      const src=lastBuf.getChannelData(c), dst=out.getChannelData(c);
+      dst.set(src.subarray(Math.floor(s0*sr),Math.floor(s0*sr)+frames));
+    }
+    const fmt=panel.querySelector('#fmt').value;
+    panel.querySelector('#c-state').textContent='处理中…';
+    try{
+      lastBlob=fmt==='wav'?encodeWav(out):encodeMp3(out);
+      panel.querySelector('#c-state').textContent='完成，可下载';
+      panel.querySelector('#dl').disabled=false;
+    }catch(err){ panel.querySelector('#c-state').textContent='导出失败'; toast(err.message); }
+  });
+  panel.querySelector('#dl').addEventListener('click',()=>{
+    if(lastBlob) downloadBlob(lastBlob,'clip.'+(panel.querySelector('#fmt').value==='wav'?'wav':'mp3'));
+  });
+};
+
 /* ---------- 日常类 ---------- */
 TOOL_VIEWS['daily-note'] = function(panel){
   panel.innerHTML =
@@ -903,6 +1244,11 @@ TOOL_VIEWS['daily-tel'] = function(panel){
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/motion.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="vendor/beautify.min.js"></script>
+<script src="vendor/beautify-css.min.js"></script>
+<script src="vendor/beautify-html.min.js"></script>
+<script src="vendor/lame.min.js"></script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
