@@ -4,127 +4,172 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小y工具箱</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5c52'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Georgia,serif' font-style='italic' text-anchor='middle' fill='%23f6f4ee'%3Ey%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306b6d4'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Georgia,serif' font-style='italic' text-anchor='middle' fill='%2304121a'%3Ey%3C/text%3E%3C/svg%3E">
 <style>
   :root{
-    --paper:#f6f4ee; --card:#fffdf8; --ink:#1c2024; --ink-2:#4b545e; --ink-3:#828b94;
-    --line:#ddd8cd; --line-2:#eae5da; --accent:#1f5c52; --accent-soft:#e9f1ef; --gold:#8a6a3b;
-    --shadow:0 3px 14px rgba(28,32,36,.06);
+    --bg:#070b12; --bg-2:#0c121c;
+    --card:rgba(255,255,255,.05); --card-2:rgba(255,255,255,.08);
+    --line:rgba(255,255,255,.1); --line-2:rgba(255,255,255,.16);
+    --ink:#eef3f8; --ink-2:#aab6c4; --ink-3:#768393;
+    --cyan:#22d3ee; --blue:#3b82f6; --violet:#8b5cf6; --gold:#f5b453;
+    --grad:linear-gradient(135deg,#22d3ee 0%,#3b82f6 55%,#8b5cf6 100%);
+    --radius:16px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
   body{
     min-height:100vh;color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
-    font-size:15px;line-height:1.65;padding:0 20px 56px;
-    background:
-      radial-gradient(900px 460px at 12% -8%, #efe9dc 0%, rgba(239,233,220,0) 62%),
-      radial-gradient(700px 420px at 92% 8%, #e9f0ed 0%, rgba(233,240,237,0) 60%),
-      var(--paper);
+    font-size:15px;line-height:1.65;padding:0 20px 64px;
+    background:var(--bg);overflow-x:hidden;
   }
+  /* 背景光斑 */
+  .bg-orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.35}
+  .orb.o1{width:480px;height:480px;background:#164e63;top:-140px;left:-120px}
+  .orb.o2{width:420px;height:420px;background:#312e81;top:-100px;right:-120px}
+  .orb.o3{width:460px;height:460px;background:#0c4a6e;bottom:-180px;left:30%}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(1200px 600px at 50% -10%,rgba(34,211,238,.08),transparent 60%)}
+
   a{color:inherit;text-decoration:none}
   .wrap{max-width:1080px;margin:0 auto}
 
-  header{padding:60px 0 26px;text-align:center;position:relative}
+  /* ===== 顶部 ===== */
+  header{padding:54px 0 22px;text-align:center;position:relative}
+  .brand-row{display:flex;align-items:center;justify-content:center;gap:13px}
   .seal{
-    width:46px;height:46px;margin:0 auto 18px;border-radius:50%;
-    background:var(--accent);color:#f6f4ee;display:flex;align-items:center;justify-content:center;
-    font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:26px;line-height:1;
-    box-shadow:0 4px 14px rgba(31,92,82,.22);
+    width:48px;height:48px;border-radius:14px;background:var(--grad);
+    display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-style:italic;font-size:26px;font-weight:700;color:#04121a;
+    box-shadow:0 8px 26px rgba(34,211,238,.28);
   }
-  h1{font-family:"Songti SC","Source Han Serif SC","SimSun",serif;font-size:40px;letter-spacing:3px;font-weight:700;line-height:1.25}
-  h1 .y{font-family:Georgia,serif;font-style:italic;letter-spacing:0;color:var(--accent);margin:0 2px}
+  h1{font-size:38px;font-weight:800;letter-spacing:1px;line-height:1.2}
+  h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .tagline{font-size:13px;color:var(--ink-3);letter-spacing:2px;margin-top:12px}
-  .rule{width:56px;height:2px;background:var(--accent);opacity:.35;margin:22px auto 0}
 
-  /* 搜索与筛选 */
-  .toolbar{margin:26px auto 8px;max-width:680px}
+  /* ===== 搜索 / 筛选 ===== */
+  .toolbar{margin:26px auto 6px;max-width:680px}
   .searchbox{
-    display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);
-    border-radius:11px;height:46px;padding:0 14px;transition:border-color .16s, box-shadow .16s;
+    display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+    border-radius:13px;height:48px;padding:0 15px;backdrop-filter:blur(10px);
+    transition:border-color .16s, box-shadow .16s;
   }
-  .searchbox:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,92,82,.1)}
+  .searchbox:focus-within{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
   .searchbox svg{width:17px;height:17px;flex:0 0 17px;stroke:var(--ink-3);stroke-width:2;fill:none}
   #q{flex:1 1 auto;min-width:0;border:0;outline:none;background:transparent;font-size:16px;font-family:inherit;color:var(--ink)}
-  #q::placeholder{color:#9aa1aa;font-size:14px}
+  #q::placeholder{color:var(--ink-3);font-size:14px}
   .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 6px}
   .chip{
-    border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:12.5px;
+    border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:12.5px;
     color:var(--ink-2);cursor:pointer;transition:all .16s;font-family:inherit;
   }
-  .chip:hover{border-color:var(--accent);color:var(--accent)}
-  .chip.on{background:var(--accent);border-color:var(--accent);color:#f6f4ee}
+  .chip:hover{border-color:rgba(34,211,238,.5);color:var(--cyan)}
+  .chip.on{background:var(--grad);border-color:transparent;color:#04121a;font-weight:700}
+  .meta{text-align:center;font-size:12px;color:var(--ink-3);margin:12px 0 4px}
 
-  .meta{text-align:center;font-size:12px;color:var(--ink-3);margin:10px 0 4px}
-
-  /* 卡片网格 */
+  /* ===== 卡片网格 ===== */
   .grid{display:grid;grid-template-columns:1fr;gap:15px;margin-top:18px}
   .card{
-    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:19px;transition:border-color .18s, transform .18s, box-shadow .18s;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;backdrop-filter:blur(12px);cursor:pointer;position:relative;overflow:hidden;
+    transition:transform .2s, border-color .2s, box-shadow .2s, background .2s;
   }
-  .card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:0;transition:opacity .25s;z-index:0}
+  .card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.35);box-shadow:0 14px 34px rgba(3,10,20,.5)}
+  .card:hover::before{opacity:.07}
+  .card>*{position:relative;z-index:1}
   .card-top{display:flex;align-items:center;gap:9px}
-  .cat{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px}
-  .card h2{font-size:16.5px;font-weight:700;letter-spacing:.3px;margin-top:11px}
+  .cat{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--cyan);background:rgba(34,211,238,.1);border-radius:6px;padding:2px 8px}
+  .card h2{font-size:16.5px;font-weight:700;margin-top:11px}
   .card p{font-size:12.5px;color:var(--ink-3);margin-top:7px;line-height:1.7}
   .card-foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:8px;font-size:12px}
-  .badge{color:var(--gold);border:1px solid #e2d5bf;background:#faf4e8;border-radius:999px;padding:2px 9px}
-  .badge.beta{color:var(--accent);border-color:#cfe3dd;background:var(--accent-soft)}
-  .card-foot .go{margin-left:auto;color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:5px}
-  .card-foot .go svg{width:12px;height:12px;stroke:var(--accent);stroke-width:2.4;fill:none}
+  .badge{color:var(--gold);border:1px solid rgba(245,180,83,.3);background:rgba(245,180,83,.1);border-radius:999px;padding:2px 9px}
+  .badge.ready{color:var(--cyan);border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.1)}
+  .card-foot .go{margin-left:auto;color:var(--cyan);font-weight:600;display:inline-flex;align-items:center;gap:5px}
+  .card-foot .go svg{width:12px;height:12px;stroke:var(--cyan);stroke-width:2.4;fill:none}
+  .empty{text-align:center;color:var(--ink-3);font-size:13px;padding:50px 20px;border:1px dashed var(--line);border-radius:var(--radius);margin-top:18px}
 
-  .empty{
-    text-align:center;color:var(--ink-3);font-size:13px;padding:50px 20px;border:1px dashed var(--line);
-    border-radius:12px;margin-top:18px;
+  /* ===== 工具视图 ===== */
+  .tool-head{display:flex;align-items:center;gap:14px;margin:26px 0 18px;flex-wrap:wrap}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 13px;cursor:pointer;font-family:inherit;transition:all .16s}
+  .back:hover{border-color:rgba(34,211,238,.5);color:var(--cyan)}
+  .back svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.4;fill:none}
+  .tool-head h2{font-size:23px;font-weight:800}
+  .tool-head .cat{font-size:11px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;backdrop-filter:blur(12px)}
+  .panel + .panel{margin-top:16px}
+  .field-label{font-size:12.5px;color:var(--ink-2);margin:0 0 8px;letter-spacing:.3px}
+  textarea, input[type=text], input[type=number], input[type=date], select{
+    width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;color:var(--ink);
+    font-family:inherit;font-size:14.5px;padding:11px 13px;outline:none;transition:border-color .16s;
   }
+  textarea{min-height:130px;resize:vertical;line-height:1.7}
+  textarea:focus, input:focus, select:focus{border-color:rgba(34,211,238,.5)}
+  select option{background:var(--bg-2)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+  .btn{
+    border:0;border-radius:11px;padding:10px 18px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;
+    background:var(--grad);color:#04121a;transition:filter .16s, transform .16s;
+  }
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:var(--card-2);color:var(--ink);border:1px solid var(--line)}
+  .btn:active{transform:scale(.97)}
+  .out{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;padding:13px 15px;min-height:54px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+  .out.empty{color:var(--ink-3)}
+  .stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+  .stat b{font-size:20px;color:var(--cyan);display:block}
+  .stat span{font-size:11.5px;color:var(--ink-3)}
+  .grid-2{display:grid;grid-template-columns:1fr;gap:14px}
+  .preview{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);border:1px dashed var(--line);border-radius:11px;min-height:160px;padding:12px;overflow:hidden}
+  .preview img{max-width:100%;max-height:280px;border-radius:8px}
+  .hint{font-size:12px;color:var(--ink-3);margin-top:8px}
+  .tel-list{display:grid;grid-template-columns:1fr;gap:12px}
+  .tel-item{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:11px}
+  .tel-item .n{color:var(--cyan);font-weight:700;letter-spacing:.5px}
+  .checks{display:flex;gap:16px;flex-wrap:wrap}
+  .checks label{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink-2);cursor:pointer}
 
-  footer{margin-top:44px;text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.5px;line-height:2}
-  footer b{color:var(--ink-2);font-weight:600}
-
+  footer{margin-top:46px;text-align:center;font-size:11.5px;color:var(--ink-3);letter-spacing:.5px;line-height:2}
+  footer b{color:var(--ink-2)}
   .toast{
     position:fixed;left:50%;bottom:54px;transform:translate(-50%,12px);
-    background:#1c2024;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;
-    opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:20;white-space:nowrap;
+    background:#111826;color:#fff;font-size:12.5px;padding:10px 17px;border-radius:999px;border:1px solid var(--line-2);
+    opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:30;white-space:nowrap;
   }
   .toast.on{opacity:1;transform:translate(-50%,0)}
 
-  @media (min-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:17px}}
+  @media (min-width:640px){
+    .grid{grid-template-columns:repeat(2,1fr);gap:17px}
+    .grid-2{grid-template-columns:1fr 1fr}
+    .tel-list{grid-template-columns:repeat(2,1fr)}
+  }
   @media (min-width:960px){
-    h1{font-size:46px}
+    h1{font-size:44px}
     .grid{grid-template-columns:repeat(3,1fr);gap:19px}
   }
 </style>
 </head>
 <body>
+<div class="bg-orbs" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
 <div class="wrap">
   <header>
-    <div class="seal" aria-hidden="true">y</div>
-    <h1>小<span class="y">y</span>工具箱</h1>
+    <div class="brand-row"><div class="seal" aria-hidden="true">y</div><h1>小<span class="grad">y</span>工具箱</h1></div>
     <p class="tagline">本地小工具 · 浏览器里跑 · 文件不上传服务器</p>
-    <div class="rule" aria-hidden="true"></div>
   </header>
 
-  <div class="toolbar">
-    <div class="searchbox">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/></svg>
-      <input id="q" type="search" placeholder="搜工具：压缩、转码、换算、密码…" autocomplete="off" aria-label="搜索工具">
-    </div>
-    <div class="chips" id="chips"></div>
-  </div>
-
-  <p class="meta" id="meta"></p>
-  <main class="grid" id="grid"></main>
+  <div id="view"></div>
 
   <footer>
-    <b>小y工具箱</b>　·　一个个慢慢补上<br>
-    工具均在本地浏览器运行，不收集、不上传你的文件
+    <b>小y工具箱</b>　·　工具均在本地浏览器运行，不收集、不上传你的文件
   </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* ================= 工具清单（数据驱动，后续逐个补实现） ================= */
+/* ================= 数据 ================= */
 const CATS = [
   {id:'all',   name:'全部'},
   {id:'audio', name:'音视频'},
@@ -135,119 +180,726 @@ const CATS = [
   {id:'daily', name:'日常'}
 ];
 
+/* status: ready=已实现  soon=占位 */
 const TOOLS = [
-  /* 音视频 */
-  {cat:'audio', name:'视频转 MP3', desc:'本地视频提取音频为 MP3，文件只在浏览器里转换。', status:'soon'},
-  {cat:'audio', name:'音频剪辑',   desc:'截取本地音频片段，保留需要的段落。', status:'soon'},
-  {cat:'audio', name:'媒体信息查看', desc:'查看音视频格式、时长、码率等基础信息。', status:'soon'},
-  /* 文本与编码 */
-  {cat:'text', name:'字数统计',   desc:'统计字数、字符数、行数与词数。', status:'soon'},
-  {cat:'text', name:'文本去重',   desc:'按行去除重复内容，保留首次出现的条目。', status:'soon'},
-  {cat:'text', name:'格式清理',   desc:'去除多余空格、空行与多余换行。', status:'soon'},
-  {cat:'text', name:'大小写转换', desc:'全大写、全小写、首字母大写一键切换。', status:'soon'},
-  {cat:'text', name:'Base64 编解码', desc:'文本与 Base64 互相转换。', status:'soon'},
-  {cat:'text', name:'URL 编解码', desc:'链接参数的 encodeURI / decodeURI 转换。', status:'soon'},
-  {cat:'text', name:'转义处理',   desc:'HTML / JS 特殊字符转义与还原。', status:'soon'},
-  {cat:'text', name:'JSON 格式化', desc:'美化、压缩并校验 JSON 语法。', status:'soon'},
-  {cat:'text', name:'文本对比',   desc:'两段文本逐行比对，标出差异。', status:'soon'},
-  /* 图片处理 */
-  {cat:'image', name:'图片压缩', desc:'本地图片无损 / 有损压缩，减小体积。', status:'soon'},
-  {cat:'image', name:'格式互转', desc:'PNG / JPG / WebP 互相转换。', status:'soon'},
-  {cat:'image', name:'尺寸调整', desc:'按宽高或比例缩放图片尺寸。', status:'soon'},
-  {cat:'image', name:'二维码生成', desc:'输入文本或链接生成二维码。', status:'soon'},
-  {cat:'image', name:'取色器',   desc:'拾取图片或页面上的颜色值。', status:'soon'},
-  /* 计算与换算 */
-  {cat:'calc', name:'单位换算',   desc:'长度、重量、温度、面积、速度互转。', status:'soon'},
-  {cat:'calc', name:'BMI 计算器', desc:'身高体重计算 BMI 与健康区间。', status:'soon'},
-  {cat:'calc', name:'日期计算',   desc:'间隔天数、年龄与日期推算。', status:'soon'},
-  {cat:'calc', name:'时间戳转换', desc:'时间戳与日期时间互转。', status:'soon'},
-  {cat:'calc', name:'随机抽签',   desc:'随机数、点名、抽签、分组。', status:'soon'},
-  {cat:'calc', name:'密码生成',   desc:'按长度与字符规则生成随机强度密码。', status:'soon'},
-  {cat:'calc', name:'正则测试',   desc:'正则表达式实时匹配高亮测试。', status:'soon'},
-  /* 代码辅助 */
-  {cat:'code', name:'代码格式化', desc:'HTML / CSS / JS 排版美化。', status:'soon'},
-  {cat:'code', name:'代码压缩',   desc:'去除空白与注释，压缩代码体积。', status:'soon'},
-  {cat:'code', name:'颜色互转',   desc:'HEX / RGB / HSL 颜色格式互转。', status:'soon'},
-  {cat:'code', name:'字符编码',   desc:'字符与 Unicode / ASCII 编码互查。', status:'soon'},
-  /* 日常 */
-  {cat:'daily', name:'本地记事本', desc:'浏览器本地保存的简易笔记，不联网。', status:'soon'},
-  {cat:'daily', name:'倒计时与番茄钟', desc:'专注计时、倒计时与休息提醒。', status:'soon'},
-  {cat:'daily', name:'常用电话索引', desc:'维权与生活服务常用电话分类速查。', status:'soon'}
+  {id:'audio-mp3',   cat:'audio', name:'视频转 MP3',   desc:'本地视频提取音频为 MP3，文件只在浏览器里转换。', status:'soon'},
+  {id:'audio-cut',   cat:'audio', name:'音频剪辑',   desc:'截取本地音频片段，保留需要的段落。', status:'soon'},
+  {id:'audio-info',  cat:'audio', name:'媒体信息查看', desc:'查看音视频格式、时长、码率等基础信息。', status:'soon'},
+
+  {id:'text-count',  cat:'text', name:'字数统计',   desc:'统计字数、字符数、行数与词数。', status:'ready'},
+  {id:'text-dedup',  cat:'text', name:'文本去重',   desc:'按行去除重复内容，保留首次出现的条目。', status:'ready'},
+  {id:'text-clean',  cat:'text', name:'格式清理',   desc:'去除多余空格、空行与多余换行。', status:'ready'},
+  {id:'text-case',   cat:'text', name:'大小写转换', desc:'全大写、全小写、首字母大写一键切换。', status:'ready'},
+  {id:'text-b64',    cat:'text', name:'Base64 编解码', desc:'文本与 Base64 互相转换（UTF-8）。', status:'ready'},
+  {id:'text-url',    cat:'text', name:'URL 编解码', desc:'链接参数的 encodeURI / decodeURI 转换。', status:'ready'},
+  {id:'text-escape', cat:'text', name:'转义处理',   desc:'HTML / JS 特殊字符转义与还原。', status:'ready'},
+  {id:'text-json',   cat:'text', name:'JSON 格式化', desc:'美化、压缩并校验 JSON 语法。', status:'ready'},
+  {id:'text-diff',   cat:'text', name:'文本对比',   desc:'两段文本逐行比对，标出差异。', status:'soon'},
+
+  {id:'img-compress', cat:'image', name:'图片压缩', desc:'本地图片有损压缩，按质量与尺寸减小体积。', status:'ready'},
+  {id:'img-convert',  cat:'image', name:'格式互转', desc:'PNG / JPG / WebP 互相转换。', status:'ready'},
+  {id:'img-resize',   cat:'image', name:'尺寸调整', desc:'按宽高或比例缩放图片尺寸。', status:'ready'},
+  {id:'img-qr',       cat:'image', name:'二维码生成', desc:'输入文本或链接生成二维码。', status:'soon'},
+  {id:'img-picker',    cat:'image', name:'取色器',   desc:'拾取图片或页面上的颜色值。', status:'soon'},
+
+  {id:'calc-unit',   cat:'calc', name:'单位换算',   desc:'长度、重量、温度、面积、速度互转。', status:'ready'},
+  {id:'calc-bmi',    cat:'calc', name:'BMI 计算器', desc:'身高体重计算 BMI 与健康区间。', status:'ready'},
+  {id:'calc-date',    cat:'calc', name:'日期计算',   desc:'间隔天数、日期与天数推算。', status:'ready'},
+  {id:'calc-ts',      cat:'calc', name:'时间戳转换', desc:'时间戳与日期时间互转。', status:'ready'},
+  {id:'calc-lottery',cat:'calc', name:'随机抽签',   desc:'随机数、点名、抽签、分组。', status:'ready'},
+  {id:'calc-pass',    cat:'calc', name:'密码生成',   desc:'按长度与字符规则生成随机强度密码。', status:'ready'},
+  {id:'calc-regex',  cat:'calc', name:'正则测试',   desc:'正则表达式实时匹配高亮测试。', status:'ready'},
+
+  {id:'code-format', cat:'code', name:'代码格式化', desc:'HTML / CSS / JS 排版美化。', status:'soon'},
+  {id:'code-min',    cat:'code', name:'代码压缩',   desc:'去除多余空白与注释，压缩代码体积。', status:'ready'},
+  {id:'code-color',  cat:'code', name:'颜色互转',   desc:'HEX / RGB / HSL 颜色格式互转。', status:'ready'},
+  {id:'code-char',   cat:'code', name:'字符编码',   desc:'字符与 Unicode / ASCII 编码互查。', status:'ready'},
+
+  {id:'daily-note',  cat:'daily', name:'本地记事本', desc:'浏览器本地保存的简易笔记，不联网。', status:'ready'},
+  {id:'daily-timer', cat:'daily', name:'倒计时与番茄钟', desc:'专注计时、倒计时与休息提醒。', status:'ready'},
+  {id:'daily-tel',   cat:'daily', name:'常用电话索引', desc:'维权与生活服务常用电话分类速查。', status:'ready'}
 ];
 
 const catName = id => (CATS.find(c=>c.id===id)||{}).name || id;
+const getTool = id => TOOLS.find(t=>t.id===id);
 
-/* ================= 渲染与交互 ================= */
-const grid = document.getElementById('grid');
-const meta = document.getElementById('meta');
-const qInput = document.getElementById('q');
-const chipsEl = document.getElementById('chips');
+/* ================= 通用工具 ================= */
+const view = document.getElementById('view');
 const toastEl = document.getElementById('toast');
-let activeCat = 'all', timer = null, toastT = null;
-
+let toastT = null;
 function toast(msg){
   toastEl.textContent = msg;
   toastEl.classList.add('on');
   clearTimeout(toastT);
-  toastT = setTimeout(()=>toastEl.classList.remove('on'), 1600);
+  toastT = setTimeout(()=>toastEl.classList.remove('on'), 1700);
 }
-
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function el(id){return document.getElementById(id);}
 
-function currentList(){
-  const kw = qInput.value.trim().toLowerCase();
+let activeCat = 'all', kw = '', searchTimer = null;
+
+function filteredTools(){
+  const k = kw.trim().toLowerCase();
   return TOOLS.filter(t=>{
     const okCat = activeCat==='all' || t.cat===activeCat;
-    const okKw = !kw || (t.name+t.desc).toLowerCase().includes(kw);
+    const okKw = !k || (t.name+t.desc).toLowerCase().includes(k);
     return okCat && okKw;
   });
 }
 
-function render(){
-  const list = currentList();
-  meta.textContent = '共 ' + TOOLS.length + ' 个工具' + (activeCat==='all'?'':' · '+catName(activeCat)) + '，当前显示 ' + list.length + ' 个';
+/* ================= 首页视图 ================= */
+function renderHome(){
+  const list = filteredTools();
+  view.innerHTML =
+    '<div class="toolbar">'+
+      '<div class="searchbox">'+
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L21 21"/></svg>'+
+        '<input id="q" type="search" placeholder="搜工具：压缩、转码、换算、密码…" autocomplete="off" aria-label="搜索工具">'+
+      '</div>'+
+      '<div class="chips" id="chips"></div>'+
+    '</div>'+
+    '<p class="meta" id="meta"></p>'+
+    '<main class="grid" id="grid"></main>';
+
+  el('q').value = kw;
+  el('q').addEventListener('input', e=>{
+    kw = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(drawGrid, 150);
+  });
+
+  el('chips').innerHTML = CATS.map(c=>
+    '<button class="chip'+(c.id===activeCat?' on':'')+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>'
+  ).join('');
+  el('chips').addEventListener('click', e=>{
+    const b = e.target.closest('.chip'); if(!b) return;
+    activeCat = b.dataset.cat;
+    el('chips').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b));
+    drawGrid();
+  });
+  drawGrid();
+}
+
+function drawGrid(){
+  const list = filteredTools();
+  el('meta').textContent = '共 ' + TOOLS.length + ' 个工具' + (activeCat==='all'?'':' · '+catName(activeCat)) + '，当前显示 ' + list.length + ' 个';
   if(!list.length){
-    grid.innerHTML = '<div class="empty">没有匹配的工具，换个关键词试试。</div>';
-    if(typeof playEnter === 'function') playEnter();
-    return;
+    el('grid').innerHTML = '<div class="empty">没有匹配的工具，换个关键词试试。</div>';
+    afterEnter(); return;
   }
-  grid.innerHTML = list.map(t=>{
-    const badge = t.status==='beta'
-      ? '<span class="badge beta">可试用</span>'
-      : '<span class="badge">筹备中</span>';
-    return '<a class="card" data-tool="'+esc(t.name)+'" href="javascript:void(0)">'+
+  el('grid').innerHTML = list.map(t=>{
+    const badge = t.status==='ready' ? '<span class="badge ready">可用</span>' : '<span class="badge">筹备中</span>';
+    return '<a class="card" data-id="'+t.id+'">'+
       '<div class="card-top"><span class="cat">'+esc(catName(t.cat))+'</span></div>'+
-      '<h2>'+esc(t.name)+'</h2>'+
-      '<p>'+esc(t.desc)+'</p>'+
+      '<h2>'+esc(t.name)+'</h2><p>'+esc(t.desc)+'</p>'+
       '<div class="card-foot">'+badge+
       '<span class="go">打开<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>'+
     '</a>';
   }).join('');
-  if(typeof playEnter === 'function') playEnter();
+  el('grid').addEventListener('click', e=>{
+    const card = e.target.closest('.card'); if(!card) return;
+    const tool = getTool(card.dataset.id);
+    if(tool.status==='soon'){ toast(tool.name + ' 正在筹备，稍后上线'); return; }
+    location.hash = '#/tool/' + tool.id;
+  });
+  afterEnter();
 }
 
-/* 分类 chips */
-chipsEl.innerHTML = CATS.map(c=>
-  '<button class="chip'+(c.id===activeCat?' on':'')+'" data-cat="'+c.id+'">'+esc(c.name)+'</button>'
-).join('');
-chipsEl.addEventListener('click', e=>{
-  const b = e.target.closest('.chip'); if(!b) return;
-  activeCat = b.dataset.cat;
-  chipsEl.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b));
-  render();
-});
+/* ================= 工具视图 ================= */
+function renderTool(id){
+  const tool = getTool(id);
+  if(!tool){ location.hash = '#/home'; return; }
+  view.innerHTML =
+    '<div class="tool-head">'+
+      '<button class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>返回</button>'+
+      '<h2>'+esc(tool.name)+'</h2><span class="cat">'+esc(catName(tool.cat))+'</span>'+
+    '</div>'+
+    '<div class="panel" id="tool-panel"></div>';
+  el('back').addEventListener('click', ()=>{ location.hash = '#/home'; });
+  const mount = TOOL_VIEWS[id];
+  if(mount){ mount(el('tool-panel')); }
+  afterEnter();
+}
 
-qInput.addEventListener('input', ()=>{ clearTimeout(timer); timer = setTimeout(render, 160); });
+/* ================= 路由 ================= */
+function route(){
+  const h = location.hash.replace(/^#\/?/, '');
+  if(h.startsWith('tool/')){ renderTool(h.slice(5)); }
+  else { renderHome(); }
+  window.scrollTo({top:0});
+}
+window.addEventListener('hashchange', route);
 
-grid.addEventListener('click', e=>{
-  const card = e.target.closest('.card'); if(!card) return;
-  toast(card.dataset.tool + ' 正在筹备，稍后上线');
-});
+/* ================= 工具实现 ================= */
+const TOOL_VIEWS = {};
+function afterEnter(){ if(typeof playEnter==='function') playEnter(); }
 
-render();
+/* ---------- 文本类 ---------- */
+TOOL_VIEWS['text-count'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">输入文本</div>'+
+    '<textarea id="in" placeholder="粘贴要统计的文本…"></textarea>'+
+    '<div class="stats">'+
+      '<div class="stat"><b id="c-chars">0</b><span>字符数（含空格）</span></div>'+
+      '<div class="stat"><b id="c-nospace">0</b><span>字符数（去空格）</span></div>'+
+      '<div class="stat"><b id="c-words">0</b><span>字数（中文字+英文词）</span></div>'+
+      '<div class="stat"><b id="c-lines">0</b><span>非空行数</span></div>'+
+      '<div class="stat"><b id="c-paras">0</b><span>段落数</span></div>'+
+    '</div>';
+  const inp = panel.querySelector('#in');
+  function calc(){
+    const s = inp.value;
+    const chars = s.length;
+    const noSpace = s.replace(/\s/g,'').length;
+    const cjk = (s.match(/[\u4e00-\u9fa5]/g)||[]).length;
+    const enWords = (s.replace(/[\u4e00-\u9fa5]/g,' ').match(/[A-Za-z0-9_'-]+/g)||[]).length;
+    const lines = s.split('\n').filter(x=>x.trim()).length;
+    const paras = s.split(/\n\s*\n/).filter(x=>x.trim()).length;
+    panel.querySelector('#c-chars').textContent = chars;
+    panel.querySelector('#c-nospace').textContent = noSpace;
+    panel.querySelector('#c-words').textContent = cjk + enWords;
+    panel.querySelector('#c-lines').textContent = lines;
+    panel.querySelector('#c-paras').textContent = paras;
+  }
+  inp.addEventListener('input', calc); calc();
+};
+
+TOOL_VIEWS['text-dedup'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">原始文本（每行一条）</div>'+
+    '<textarea id="in" placeholder="一行一条，重复的行会被去掉"></textarea>'+
+    '<div class="row"><button class="btn" id="go">按行去重</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">去重后的文本会显示在这里</div>'+
+    '<div class="stats">'+
+      '<div class="stat"><b id="s-src">0</b><span>原行数</span></div>'+
+      '<div class="stat"><b id="s-dup">0</b><span>去掉重复</span></div>'+
+      '<div class="stat"><b id="s-keep">0</b><span>保留行数</span></div>'+
+    '</div>';
+  panel.querySelector('#go').addEventListener('click', ()=>{
+    const lines = panel.querySelector('#in').value.split('\n');
+    const seen = new Set(), out = [];
+    let dup = 0;
+    lines.forEach(l=>{
+      const k = l.trim();
+      if(seen.has(k)){ dup++; return; }
+      seen.add(k); out.push(l);
+    });
+    panel.querySelector('#out').textContent = out.join('\n');
+    panel.querySelector('#out').classList.remove('empty');
+    panel.querySelector('#s-src').textContent = lines.length;
+    panel.querySelector('#s-dup').textContent = dup;
+    panel.querySelector('#s-keep').textContent = out.length;
+  });
+};
+
+TOOL_VIEWS['text-clean'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">原始文本</div>'+
+    '<textarea id="in"></textarea>'+
+    '<div class="checks" style="margin:12px 0">'+
+      '<label><input type="checkbox" id="opt-trim" checked> 去除行首尾空格</label>'+
+      '<label><input type="checkbox" id="opt-blank" checked> 合并连续空行</label>'+
+      '<label><input type="checkbox" id="opt-space"> 去除所有空格</label>'+
+    '</div>'+
+    '<div class="row"><button class="btn" id="go">清理</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">清理后的文本</div>';
+  panel.querySelector('#go').addEventListener('click', ()=>{
+    let s = panel.querySelector('#in').value;
+    const trim = panel.querySelector('#opt-trim').checked;
+    const blank = panel.querySelector('#opt-blank').checked;
+    const allSpace = panel.querySelector('#opt-space').checked;
+    let lines = s.split('\n');
+    if(trim) lines = lines.map(l=>l.trim());
+    if(allSpace) lines = lines.map(l=>l.replace(/\s/g,''));
+    if(blank) lines = lines.filter((l,i)=>!(l==='' && (i===0 || lines[i-1]==='')));
+    let out = lines.join('\n').trim();
+    const o = panel.querySelector('#out');
+    o.textContent = out; o.classList.remove('empty');
+  });
+};
+
+TOOL_VIEWS['text-case'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">输入文本</div>'+
+    '<textarea id="in"></textarea>'+
+    '<div class="row">'+
+      '<button class="btn ghost" data-m="upper">全大写</button>'+
+      '<button class="btn ghost" data-m="lower">全小写</button>'+
+      '<button class="btn ghost" data-m="cap">单词首字母大写</button>'+
+      '<button class="btn ghost" data-m="swap">反转大小写</button>'+
+    '</div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">结果会显示在这里</div>';
+  const inp = panel.querySelector('#in'), o = panel.querySelector('#out');
+  function conv(m){
+    let s = inp.value;
+    if(m==='upper') s = s.toUpperCase();
+    else if(m==='lower') s = s.toLowerCase();
+    else if(m==='cap') s = s.toLowerCase().replace(/(^|\s)([a-z])/g,(x,a,b)=>a+b.toUpperCase());
+    else if(m==='swap') s = s.replace(/[a-z]/gi,c=>c===c.toLowerCase()?c.toUpperCase():c.toLowerCase());
+    o.textContent = s; o.classList.remove('empty');
+  }
+  panel.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>conv(b.dataset.m)));
+};
+
+TOOL_VIEWS['text-b64'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">文本</div>'+
+    '<textarea id="in"></textarea>'+
+    '<div class="row"><button class="btn" id="enc">编码 Base64</button><button class="btn ghost" id="dec">解码 Base64</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">结果会显示在这里</div>';
+  const inp = panel.querySelector('#in'), o = panel.querySelector('#out');
+  const enc = s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+  const dec = s=>new TextDecoder().decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)));
+  panel.querySelector('#enc').addEventListener('click',()=>{ try{o.textContent=enc(inp.value);o.classList.remove('empty');}catch(e){toast('编码失败');} });
+  panel.querySelector('#dec').addEventListener('click',()=>{ try{o.textContent=dec(inp.value);o.classList.remove('empty');}catch(e){toast('不是有效的 Base64');} });
+};
+
+TOOL_VIEWS['text-url'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">文本 / 链接</div>'+
+    '<textarea id="in"></textarea>'+
+    '<div class="row"><button class="btn" id="enc">编码 encodeURIComponent</button><button class="btn ghost" id="dec">解码 decodeURIComponent</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">结果会显示在这里</div>';
+  const inp = panel.querySelector('#in'), o = panel.querySelector('#out');
+  panel.querySelector('#enc').addEventListener('click',()=>{ o.textContent=encodeURIComponent(inp.value); o.classList.remove('empty'); });
+  panel.querySelector('#dec').addEventListener('click',()=>{ try{o.textContent=decodeURIComponent(inp.value);o.classList.remove('empty');}catch(e){toast('解码失败');} });
+};
+
+TOOL_VIEWS['text-escape'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">文本</div>'+
+    '<textarea id="in"></textarea>'+
+    '<div class="row"><button class="btn" id="esc">转义为 HTML 实体</button><button class="btn ghost" id="unesc">还原字符</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">结果会显示在这里</div>';
+  const inp = panel.querySelector('#in'), o = panel.querySelector('#out');
+  const esc = s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const unesc = s=>s.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  panel.querySelector('#esc').addEventListener('click',()=>{ o.textContent=esc(inp.value); o.classList.remove('empty'); });
+  panel.querySelector('#unesc').addEventListener('click',()=>{ o.textContent=unesc(inp.value); o.classList.remove('empty'); });
+};
+
+TOOL_VIEWS['text-json'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">JSON 文本</div>'+
+    '<textarea id="in" placeholder="{&quot;key&quot;: &quot;value&quot;}"></textarea>'+
+    '<div class="row"><button class="btn" id="pretty">美化（2 空格）</button><button class="btn ghost" id="min">压缩为一行</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">结果会显示在这里</div>';
+  const inp = panel.querySelector('#in'), o = panel.querySelector('#out');
+  function run(space){
+    try{
+      const obj = JSON.parse(inp.value);
+      o.textContent = JSON.stringify(obj, null, space); o.classList.remove('empty');
+    }catch(e){ o.textContent = 'JSON 语法错误：' + e.message; o.classList.remove('empty'); }
+  }
+  panel.querySelector('#pretty').addEventListener('click',()=>run(2));
+  panel.querySelector('#min').addEventListener('click',()=>run(0));
+};
+
+/* ---------- 代码类 ---------- */
+TOOL_VIEWS['code-min'] = function(panel){
+  panel.innerHTML =
+    '<div class="hint">保守压缩：去除行首尾空白、合并空行；不删除字符串内的内容，注释删除请谨慎手动处理。</div>'+
+    '<div class="field-label" style="margin-top:10px">代码</div>'+
+    '<textarea id="in" style="min-height:160px"></textarea>'+
+    '<div class="row"><button class="btn" id="go">压缩空白</button></div>'+
+    '<div class="field-label">结果</div>'+
+    '<div class="out empty" id="out">压缩后的代码</div>';
+  panel.querySelector('#go').addEventListener('click',()=>{
+    const lines = panel.querySelector('#in').value.split('\n')
+      .map(l=>l.trim()).filter((l,i,a)=>!(l==='' && (i===0 || a[i-1]==='')));
+    const o = panel.querySelector('#out');
+    o.textContent = lines.join('\n'); o.classList.remove('empty');
+  });
+};
+
+TOOL_VIEWS['code-color'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">输入颜色（HEX 或 RGB，如 #1f5c52 或 31,92,82）</div>'+
+    '<input type="text" id="in" placeholder="#1f5c52 / 31,92,82">'+
+    '<div class="row"><button class="btn" id="go">转换</button></div>'+
+    '<div class="preview" id="preview"><span class="hint">预览色块</span></div>'+
+    '<div class="stats" style="margin-top:12px">'+
+      '<div class="stat"><b id="h-hex">—</b><span>HEX</span></div>'+
+      '<div class="stat"><b id="h-rgb">—</b><span>RGB</span></div>'+
+      '<div class="stat"><b id="h-hsl">—</b><span>HSL</span></div>'+
+    '</div>';
+  const inp = panel.querySelector('#in');
+  function toHSL(r,g,b){
+    r/=255;g/=255;b/=255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b); let h=0,s=0; const l=(mx+mn)/2;
+    if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn);
+      if(mx===r)h=(g-b)/d+(g<b?6:0); else if(mx===g)h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; }
+    return [Math.round(h),Math.round(s*100),Math.round(l*100)];
+  }
+  panel.querySelector('#go').addEventListener('click',()=>{
+    let m = inp.value.trim(); let r,g,b;
+    let hm = m.match(/#?([0-9a-fA-F]{6})/);
+    if(hm){ const n=parseInt(hm[1],16); r=(n>>16)&255; g=(n>>8)&255; b=n&255; }
+    else { const nm=m.match(/(\d+)[,\s]+(\d+)[,\s]+(\d+)/); if(!nm){toast('无法识别颜色');return;} r=+nm[1];g=+nm[2];b=+nm[3]; }
+    const hex='#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const [h,s,l]=toHSL(r,g,b);
+    panel.querySelector('#h-hex').textContent=hex;
+    panel.querySelector('#h-rgb').textContent=`${r}, ${g}, ${b}`;
+    panel.querySelector('#h-hsl').textContent=`${h}°, ${s}%, ${l}%`;
+    panel.querySelector('#preview').style.background=hex;
+  });
+};
+
+TOOL_VIEWS['code-char'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">输入字符</div><input type="text" id="ch" maxlength="6" placeholder="如 A 或 中"></div>'+
+      '<div><div class="field-label">输入码位（十进制 / 十六进制）</div><input type="text" id="cp" placeholder="如 65 或 4e2d"></div>'+
+    '</div>'+
+    '<div class="stats" style="margin-top:14px">'+
+      '<div class="stat"><b id="o-ch">—</b><span>字符</span></div>'+
+      '<div class="stat"><b id="o-cp">—</b><span>Unicode 码位</span></div>'+
+      '<div class="stat"><b id="o-ascii">—</b><span>ASCII</span></div>'+
+      '<div class="stat"><b id="o-utf8">—</b><span>UTF-8 字节</span></div>'+
+    '</div>';
+  const ch=panel.querySelector('#ch'), cp=panel.querySelector('#cp');
+  function fromChar(){
+    const c=ch.value[0]; if(!c){return;}
+    const code=c.codePointAt(0);
+    panel.querySelector('#o-ch').textContent=c;
+    panel.querySelector('#o-cp').textContent=code+' (0x'+code.toString(16)+')';
+    panel.querySelector('#o-ascii').textContent=code<128?code:'非 ASCII';
+    panel.querySelector('#o-utf8').textContent=[...new TextEncoder().encode(c)].join(' ');
+  }
+  function fromCp(){
+    const v=cp.value.trim(); if(!v)return;
+    const code=parseInt(v,/^0x/i.test(v)?16:10);
+    if(isNaN(code)||code<0||code>0x10FFFF){toast('码位无效');return;}
+    const c=String.fromCodePoint(code);
+    ch.value=c; fromChar();
+  }
+  ch.addEventListener('input',fromChar); cp.addEventListener('input',fromCp);
+};
+
+/* ---------- 计算类 ---------- */
+UNIT_DATA = {
+  length:{label:'长度', base:'m', units:{mm:['毫米',.001],cm:['厘米',.01],m:['米',1],km:['千米',1000],in:['英寸',.0254],ft:['英尺',.3048],yd:['码',.9144],mi:['英里',1609.344]}},
+  weight:{label:'重量', base:'kg', units:{mg:['毫克',.000001],g:['克',.001],kg:['千克',1],t:['吨',1000],oz:['盎司',.0283495],lb:['磅',.453592]}},
+  area:{label:'面积', base:'m²', units:{'cm²':['平方厘米',.0001],'m²':['平方米',1],'km²':['平方千米',1e6],'亩':['亩',666.667],'ft²':['平方英尺',.092903],'yd²':['平方码',.836127]}},
+  speed:{label:'速度', base:'m/s', units:{'m/s':['米/秒',1],'km/h':['千米/时',.277778],mph:['英里/时',.44704],'ft/s':['英尺/秒',.3048],knot:['节',.514444]}}
+};
+TOOL_VIEWS['calc-unit'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">类别</div><select id="type">'+Object.entries(UNIT_DATA).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')+'</select></div>'+
+      '<div><div class="field-label">数值</div><input type="number" id="val" value="1" step="any"></div>'+
+    '</div>'+
+    '<div class="field-label" style="margin-top:12px">从单位</div>'+
+    '<select id="from"></select>'+
+    '<div class="field-label" style="margin-top:12px">换算结果</div>'+
+    '<div class="out" id="out"></div>';
+  const typeSel=panel.querySelector('#type'), fromSel=panel.querySelector('#from'), val=panel.querySelector('#val'), out=panel.querySelector('#out');
+  function fillUnits(){
+    const d=UNIT_DATA[typeSel.value];
+    fromSel.innerHTML=Object.entries(d.units).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
+    run();
+  }
+  function run(){
+    const d=UNIT_DATA[typeSel.value]; const v=parseFloat(val.value)||0; const f=fromSel.value;
+    const base=v*(d.units[f][1]||1);
+    out.innerHTML=Object.entries(d.units).map(([k,[n,r]])=>{
+      const res=base/r;
+      return `<div class="tel-item"><span>${n}</span><span class="n">${res.toPrecision(6)}</span></div>`;
+    }).join('');
+  }
+  typeSel.addEventListener('change',fillUnits); fromSel.addEventListener('change',run); val.addEventListener('input',run);
+  fillUnits();
+};
+
+TOOL_VIEWS['calc-bmi'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">身高（cm）</div><input type="number" id="h" placeholder="170"></div>'+
+      '<div><div class="field-label">体重（kg）</div><input type="number" id="w" placeholder="60"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" id="go">计算 BMI</button></div>'+
+    '<div class="stats"><div class="stat"><b id="bmi">—</b><span>BMI</span></div><div class="stat"><b id="lvl">—</b><span>区间</span></div></div>';
+  panel.querySelector('#go').addEventListener('click',()=>{
+    const h=parseFloat(panel.querySelector('#h').value)/100, w=parseFloat(panel.querySelector('#w').value);
+    if(!h||!w){toast('请填身高和体重');return;}
+    const bmi=w/(h*h);
+    const lvl=bmi<18.5?'偏瘦':bmi<24?'正常':bmi<28?'超重':'肥胖';
+    panel.querySelector('#bmi').textContent=bmi.toFixed(1);
+    panel.querySelector('#lvl').textContent=lvl;
+  });
+};
+
+TOOL_VIEWS['calc-date'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">开始日期</div><input type="date" id="d1"></div>'+
+      '<div><div class="field-label">结束日期</div><input type="date" id="d2"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" id="go">计算间隔天数</button></div>'+
+    '<div class="stats"><div class="stat"><b id="days">—</b><span>相差天数</span></div></div>';
+  panel.querySelector('#go').addEventListener('click',()=>{
+    const a=panel.querySelector('#d1').value, b=panel.querySelector('#d2').value;
+    if(!a||!b){toast('请选两个日期');return;}
+    const ms=Math.abs(new Date(b)-new Date(a));
+    panel.querySelector('#days').textContent=Math.round(ms/86400000);
+  });
+};
+
+TOOL_VIEWS['calc-ts'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">时间戳（秒或毫秒，自动识别）</div>'+
+    '<input type="text" id="ts" placeholder="1735689600 或 1735689600000">'+
+    '<div class="row"><button class="btn" id="toDate">转为日期时间</button></div>'+
+    '<div class="out" id="out1">—</div>'+
+    '<div class="field-label" style="margin-top:14px">选择日期时间</div>'+
+    '<input type="datetime-local" id="dt">'+
+    '<div class="row"><button class="btn ghost" id="toTs">转为时间戳</button></div>'+
+    '<div class="out" id="out2">—</div>';
+  panel.querySelector('#toDate').addEventListener('click',()=>{
+    let v=parseFloat(panel.querySelector('#ts').value.trim());
+    if(isNaN(v)){toast('请输入时间戳');return;}
+    if(v<1e12) v*=1000;
+    panel.querySelector('#out1').textContent=new Date(v).toLocaleString('zh-CN');
+  });
+  panel.querySelector('#toTs').addEventListener('click',()=>{
+    const v=panel.querySelector('#dt').value; if(!v){toast('请选日期时间');return;}
+    panel.querySelector('#out2').textContent=Math.floor(new Date(v).getTime()/1000)+' 秒 / '+new Date(v).getTime()+' 毫秒';
+  });
+};
+
+TOOL_VIEWS['calc-lottery'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">名单（每行一个）</div>'+
+    '<textarea id="list" placeholder="张三\n李四\n王五"></textarea>'+
+    '<div class="grid-2" style="margin-top:12px">'+
+      '<div><div class="field-label">抽取个数</div><input type="number" id="n" value="1" min="1"></div>'+
+      '<div class="field-label" style="display:flex;align-items:flex-end"><button class="btn" id="go" style="width:100%">随机抽取</button></div>'+
+    '</div>'+
+    '<div class="field-label" style="margin-top:12px">结果</div>'+
+    '<div class="out empty" id="out">抽中的人会显示在这里</div>';
+  panel.querySelector('#go').addEventListener('click',()=>{
+    const arr=panel.querySelector('#list').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const k=Math.min(parseInt(panel.querySelector('#n').value)||1, arr.length);
+    if(!arr.length){toast('名单为空');return;}
+    const pool=[...arr], res=[];
+    for(let i=0;i<k;i++){ res.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
+    const o=panel.querySelector('#out'); o.textContent=res.join('、'); o.classList.remove('empty');
+  });
+};
+
+TOOL_VIEWS['calc-pass'] = function(panel){
+  panel.innerHTML =
+    '<div class="row"><div class="field-label" style="margin:0">长度</div><input type="number" id="len" value="16" min="4" max="64" style="width:90px"></div>'+
+    '<div class="checks">'+
+      '<label><input type="checkbox" id="upper" checked> 大写字母</label>'+
+      '<label><input type="checkbox" id="lower" checked> 小写字母</label>'+
+      '<label><input type="checkbox" id="num" checked> 数字</label>'+
+      '<label><input type="checkbox" id="sym"> 符号</label>'+
+    '</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" id="go">生成密码</button><button class="btn ghost" id="copy">复制</button></div>'+
+    '<div class="out" id="out">点「生成密码」开始</div>'+
+    '<div class="hint" id="strength"></div>';
+  let last='';
+  function gen(){
+    const len=parseInt(panel.querySelector('#len').value)||16;
+    const sets=[];
+    if(panel.querySelector('#upper').checked)sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');
+    if(panel.querySelector('#lower').checked)sets.push('abcdefghjkmnpqrstuvwxyz');
+    if(panel.querySelector('#num').checked)sets.push('23456789');
+    if(panel.querySelector('#sym').checked)sets.push('!@#$%^&*_-+=?');
+    if(!sets.length){toast('至少勾选一类字符');return;}
+    const all=sets.join(''); let p='';
+    sets.forEach(s=>p+=s[Math.floor(Math.random()*s.length)]);
+    while(p.length<len)p+=all[Math.floor(Math.random()*all.length)];
+    last=p.split('').sort(()=>Math.random()-.5).join('');
+    panel.querySelector('#out').textContent=last;
+    const score=Math.min(4, sets.length+Math.floor(len/12));
+    panel.querySelector('#strength').textContent='强度：'+'●'.repeat(score)+'○'.repeat(4-score);
+  }
+  panel.querySelector('#go').addEventListener('click',gen);
+  panel.querySelector('#copy').addEventListener('click',()=>{ if(!last){toast('还没生成');return;} navigator.clipboard&&navigator.clipboard.writeText(last); toast('已复制'); });
+};
+
+TOOL_VIEWS['calc-regex'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">正则表达式</div><input type="text" id="re" placeholder="\\d+"></div>'+
+      '<div><div class="field-label">标志位</div><input type="text" id="flag" placeholder="g i m"></div>'+
+    '</div>'+
+    '<div class="field-label" style="margin-top:12px">测试文本</div>'+
+    '<textarea id="text" placeholder="粘贴要测试的文本"></textarea>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="go">匹配测试</button></div>'+
+    '<div class="field-label">匹配结果</div>'+
+    '<div class="out empty" id="out">匹配到的内容会列在这里</div>';
+  panel.querySelector('#go').addEventListener('click',()=>{
+    const pat=panel.querySelector('#re').value.trim(), flags=panel.querySelector('#flag').value.trim();
+    const text=panel.querySelector('#text').value;
+    if(!pat){toast('请输入正则');return;}
+    let re; try{ re=new RegExp(pat, flags.includes('g')?flags:flags+'g'); }catch(e){ panel.querySelector('#out').textContent='正则错误：'+e.message; return; }
+    const m=[...text.matchAll(re)].map(x=>`「${x[0]}」 @ ${x.index}`);
+    const o=panel.querySelector('#out');
+    o.textContent=m.length? m.join('\n') : '没有匹配'; o.classList.remove('empty');
+  });
+};
+
+/* ---------- 图片类 ---------- */
+function loadImageFile(file){
+  return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>res(img); img.onerror=rej; img.src=URL.createObjectURL(file); });
+}
+function downloadBlob(blob, name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+
+TOOL_VIEWS['img-compress'] = function(panel){
+  panel.innerHTML =
+    '<input type="file" id="file" accept="image/*">'+
+    '<div class="grid-2" style="margin-top:12px">'+
+      '<div><div class="field-label">质量</div><input type="number" id="q" value="0.7" min="0.2" max="0.9" step="0.05"></div>'+
+      '<div><div class="field-label">最大宽度（px，0 为不限制）</div><input type="number" id="mw" value="1200" min="0"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="go">压缩并预览</button></div>'+
+    '<div class="preview" id="prev"><span class="hint">压缩后的图片会在这里预览</span></div>'+
+    '<div class="stats"><div class="stat"><b id="s-src">—</b><span>原图大小</span></div><div class="stat"><b id="s-out">—</b><span>压缩后</span></div></div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn ghost" id="dl" disabled>下载压缩图</button></div>';
+  let lastBlob=null;
+  panel.querySelector('#go').addEventListener('click', async ()=>{
+    const f=panel.querySelector('#file').files[0]; if(!f){toast('请先选择图片');return;}
+    const q=parseFloat(panel.querySelector('#q').value)||0.7, mw=parseFloat(panel.querySelector('#mw').value)||0;
+    const img=await loadImageFile(f);
+    let w=img.width, h=img.height;
+    if(mw && w>mw){ h=h*mw/w; w=mw; }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    cv.getContext('2d').drawImage(img,0,0,w,h);
+    cv.toBlob(b=>{
+      lastBlob=b;
+      panel.querySelector('#prev').innerHTML='';
+      const im=new Image(); im.src=URL.createObjectURL(b); panel.querySelector('#prev').appendChild(im);
+      panel.querySelector('#s-src').textContent=(f.size/1024).toFixed(1)+' KB';
+      panel.querySelector('#s-out').textContent=(b.size/1024).toFixed(1)+' KB';
+      panel.querySelector('#dl').disabled=false;
+    },'image/jpeg', q);
+  });
+  panel.querySelector('#dl').addEventListener('click',()=>{ if(lastBlob) downloadBlob(lastBlob,'compressed.jpg'); });
+};
+
+TOOL_VIEWS['img-convert'] = function(panel){
+  panel.innerHTML =
+    '<input type="file" id="file" accept="image/*">'+
+    '<div class="field-label" style="margin-top:12px">输出格式</div>'+
+    '<select id="fmt"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="go">转换并预览</button></div>'+
+    '<div class="preview" id="prev"><span class="hint">转换后的图片会在这里预览</span></div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn ghost" id="dl" disabled>下载图片</button></div>'+
+    '<div class="hint">JPG 不支持透明背景，透明区域会填充为黑色。</div>';
+  let lastBlob=null, lastExt='png';
+  panel.querySelector('#go').addEventListener('click', async ()=>{
+    const f=panel.querySelector('#file').files[0]; if(!f){toast('请先选择图片');return;}
+    const fmt=panel.querySelector('#fmt').value;
+    const img=await loadImageFile(f);
+    const cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height;
+    cv.getContext('2d').drawImage(img,0,0);
+    cv.toBlob(b=>{
+      lastBlob=b; lastExt=fmt==='image/jpeg'?'jpg':fmt==='image/webp'?'webp':'png';
+      panel.querySelector('#prev').innerHTML='';
+      const im=new Image(); im.src=URL.createObjectURL(b); panel.querySelector('#prev').appendChild(im);
+      panel.querySelector('#dl').disabled=false;
+    }, fmt, 0.92);
+  });
+  panel.querySelector('#dl').addEventListener('click',()=>{ if(lastBlob) downloadBlob(lastBlob,'converted.'+lastExt); });
+};
+
+TOOL_VIEWS['img-resize'] = function(panel){
+  panel.innerHTML =
+    '<input type="file" id="file" accept="image/*">'+
+    '<div class="grid-2" style="margin-top:12px">'+
+      '<div><div class="field-label">宽度 px（0 为按比例）</div><input type="number" id="w" min="0" value="0"></div>'+
+      '<div><div class="field-label">高度 px（0 为按比例）</div><input type="number" id="h" min="0" value="0"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn" id="go">缩放并预览</button></div>'+
+    '<div class="preview" id="prev"><span class="hint">缩放后的图片会在这里预览</span></div>'+
+    '<div class="row" style="margin-top:12px"><button class="btn ghost" id="dl" disabled>下载图片</button></div>';
+  let lastBlob=null;
+  panel.querySelector('#go').addEventListener('click', async ()=>{
+    const f=panel.querySelector('#file').files[0]; if(!f){toast('请先选择图片');return;}
+    let w=parseInt(panel.querySelector('#w').value)||0, h=parseInt(panel.querySelector('#h').value)||0;
+    const img=await loadImageFile(f);
+    if(!w && !h){ w=img.width; h=img.height; }
+    else if(!w){ w=Math.round(img.width*h/img.height); }
+    else if(!h){ h=Math.round(img.height*w/img.width); }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    cv.getContext('2d').drawImage(img,0,0,w,h);
+    cv.toBlob(b=>{
+      lastBlob=b;
+      panel.querySelector('#prev').innerHTML='';
+      const im=new Image(); im.src=URL.createObjectURL(b); panel.querySelector('#prev').appendChild(im);
+      panel.querySelector('#dl').disabled=false;
+    },'image/png');
+  });
+  panel.querySelector('#dl').addEventListener('click',()=>{ if(lastBlob) downloadBlob(lastBlob,'resized.png'); });
+};
+
+/* ---------- 日常类 ---------- */
+TOOL_VIEWS['daily-note'] = function(panel){
+  panel.innerHTML =
+    '<div class="field-label">记事本（自动保存在本机浏览器）</div>'+
+    '<textarea id="note" style="min-height:220px" placeholder="随手记，关掉页面也不会丢"></textarea>'+
+    '<div class="stats"><div class="stat"><b id="n">0</b><span>字数</span></div><div class="stat"><b id="saved">—</b><span>状态</span></div></div>';
+  const note=panel.querySelector('#note');
+  note.value = localStorage.getItem('xiaoy-note')||'';
+  const tick=()=>{
+    panel.querySelector('#n').textContent=note.value.length;
+    localStorage.setItem('xiaoy-note', note.value);
+    panel.querySelector('#saved').textContent='已保存';
+  };
+  note.addEventListener('input', tick); tick();
+};
+
+TOOL_VIEWS['daily-timer'] = function(panel){
+  panel.innerHTML =
+    '<div class="grid-2">'+
+      '<div><div class="field-label">分钟</div><input type="number" id="m" value="25" min="0" max="999"></div>'+
+      '<div><div class="field-label">秒</div><input type="number" id="s" value="0" min="0" max="59"></div>'+
+    '</div>'+
+    '<div class="preview" style="min-height:120px;margin-top:14px"><b id="clock" style="font-size:40px;color:var(--cyan)">25:00</b></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn" id="start">开始</button><button class="btn ghost" id="pause">暂停</button><button class="btn ghost" id="reset">重置</button></div>';
+  let total=0, left=0, tid=null;
+  const clock=panel.querySelector('#clock');
+  function fmt(){ const mm=String(Math.floor(left/60)).padStart(2,'0'), ss=String(left%60).padStart(2,'0'); clock.textContent=mm+':'+ss; }
+  function setTotal(){ total=(parseInt(panel.querySelector('#m').value)||0)*60+(parseInt(panel.querySelector('#s').value)||0); left=total; fmt(); }
+  panel.querySelector('#start').addEventListener('click',()=>{
+    if(!left) setTotal();
+    tid=setInterval(()=>{ left--; fmt(); if(left<=0){ clearInterval(tid); toast('时间到！'); } },1000);
+  });
+  panel.querySelector('#pause').addEventListener('click',()=>clearInterval(tid));
+  panel.querySelector('#reset').addEventListener('click',()=>{ clearInterval(tid); setTotal(); });
+  setTotal();
+};
+
+TOOL_VIEWS['daily-tel'] = function(panel){
+  const tels=[
+    ['12345','政务服务便民热线','各类民生投诉、部门推诿、办事咨询'],
+    ['12315','市场监管投诉举报','消费纠纷、价格欺诈、假货、食品问题'],
+    ['12333','人力资源社会保障','欠薪、社保、劳动合同、工伤咨询'],
+    ['110','公安报警','人身安全、治安、违法犯罪线索'],
+    ['122','交通事故','道路交通事故报警与定责咨询'],
+    ['12348','公共法律服务','法律咨询、法律援助、人民调解'],
+    ['12321','骚扰信息举报','垃圾短信、骚扰电话、诈骗信息举报']
+  ];
+  panel.innerHTML='<div class="tel-list">'+tels.map(t=>
+    `<div class="tel-item"><div><div class="n">${t[0]}</div><div style="font-size:12px;color:var(--ink-2);margin-top:2px">${t[1]}</div></div><div style="text-align:right;font-size:12px;color:var(--ink-3);max-width:55%">${t[2]}</div></div>`
+  ).join('')+'</div>';
+};
 </script>
 
-<!-- ===== 动效库（渐进增强：库缺失时不影响原有搜索与筛选） ===== -->
+<!-- ===== 动效库（渐进增强：库缺失不影响工具使用） ===== -->
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/motion.js"></script>
@@ -255,8 +907,6 @@ render();
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce) return;
-
-  /* 平滑滚动 Lenis */
   if(typeof Lenis !== 'undefined'){
     try{
       var lenis = new Lenis({ duration: 1.15, smoothWheel: true, smoothTouch: false });
@@ -264,26 +914,20 @@ render();
       requestAnimationFrame(raf);
     }catch(err){}
   }
-
-  /* 入场动画：from 起始态，库缺失或异常时元素保持可见 */
   function playEnter(){
     if(typeof gsap === 'undefined') return;
-    var cards = document.querySelectorAll('.card');
-    if(!cards.length) return;
-    try{
-      gsap.from(cards, { opacity: 0, y: 18, duration: .5, ease: 'power2.out', stagger: .05, clearProps: 'transform,opacity' });
-    }catch(err){}
+    var nodes = document.querySelectorAll('.card, .panel, .tool-head');
+    if(!nodes.length) return;
+    try{ gsap.from(nodes, { opacity:0, y:18, duration:.5, ease:'power2.out', stagger:.06, clearProps:'transform,opacity' }); }catch(err){}
   }
   window.playEnter = playEnter;
-
-  /* 印章呼吸微动 */
-  if(typeof Motion !== 'undefined' && Motion.animate){
-    try{
-      var seal = document.querySelector('.seal');
-      if(seal) Motion.animate(seal, { scale: [1, 1.06, 1] }, { duration: 2.6, repeat: Infinity, ease: 'easeInOut' });
-    }catch(err){}
+  var seal = document.querySelector('.seal');
+  if(seal && typeof Motion!=='undefined' && Motion.animate){
+    try{ Motion.animate(seal, { scale:[1,1.06,1] }, { duration:2.6, repeat:Infinity, ease:'easeInOut' }); }catch(err){}
   }
 })();
+
+route();
 </script>
 </body>
 </html>
